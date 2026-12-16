@@ -66,17 +66,22 @@ const QuickLinks = ({ cls, nav = true, navigating }) => {
   }, [quickLinks]);
 
   const linkItem =
-    'flex flex-col items-center justify-center relative group w-[5.5rem] h-[5.5rem] rounded-xl cursor-pointer duration-150 hover:bg-white/8';
-  const linkLogo = 'w-10 h-10 flex items-center justify-center rounded-xl bg-white/8';
+    'flex flex-col items-center justify-center relative group w-[5.5rem] h-[5.5rem] rounded-xl cursor-pointer duration-200 hover:bg-white/8 hover:-translate-y-0.5 hover:shadow-[0_10px_24px_-8px_rgba(0,0,0,0.8)]';
+  const newItem = `${linkItem} border border-dashed border-white/15 hover:border-white/45`;
+  const linkLogo =
+    'w-10 h-10 flex items-center justify-center rounded-xl bg-gradient-to-br from-white/15 to-white/[0.03] ring-1 ring-white/10 group-hover:ring-white/35 group-hover:shadow-[0_0_20px_rgba(255,255,255,0.18)] duration-200';
 
   return (
     <div
       className={clsx(
-        'w-full max-w-[36rem] rounded-2xl border border-white/10 bg-white/[0.03] p-4',
+        'w-full max-w-[36rem] rounded-2xl border border-white/10 bg-gradient-to-b from-white/[0.07] to-white/[0.01] p-4 shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_20px_50px_-12px_rgba(0,0,0,0.6)] backdrop-blur-sm',
         cls,
       )}
     >
-    <div className="text-xs mb-3 px-1 opacity-60">Quick links</div>
+    <div className="flex items-center gap-2 text-xs mb-3 px-1 opacity-70">
+      <span className="w-1.5 h-1.5 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.9)]" />
+      Quick links
+    </div>
     <div className="flex flex-wrap gap-1">
       {quickLinks.map((link, i) => (
         <div key={i} className={linkItem} onClick={() => go(link.link)}>
@@ -134,7 +139,7 @@ const QuickLinks = ({ cls, nav = true, navigating }) => {
         </div>
       ))}
 
-      <div className={linkItem} onClick={() => setDialog({ add: true, edit: false, index: null })}>
+      <div className={newItem} onClick={() => setDialog({ add: true, edit: false, index: null })}>
         <div className={linkLogo}>
           <Plus className="w-7 h-7" />
         </div>

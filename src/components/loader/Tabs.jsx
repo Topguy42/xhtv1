@@ -47,6 +47,7 @@ const TabBar = () => {
               className={clsx(
                 'group flex items-center gap-2 px-2.5 h-9 rounded-lg border cursor-pointer duration-150',
                 !active && 'hover:bg-white/5',
+                active && 'shadow-[inset_2px_0_0_0_rgba(255,255,255,0.85)]',
               )}
               style={{
                 backgroundColor: active ? options.tabColor || '#ffffff14' : '',
