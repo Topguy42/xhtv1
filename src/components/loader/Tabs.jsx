@@ -65,18 +65,15 @@ const TabBar = () => {
               </span>
               <X
                 size={13}
-                className={clsx(
-                  'shrink-0 duration-150',
-                  tabs.length < 2
-                    ? 'cursor-not-allowed opacity-30'
-                    : 'cursor-pointer opacity-0 group-hover:opacity-70 hover:!opacity-100',
-                )}
+                className="shrink-0 duration-150 cursor-pointer opacity-0 group-hover:opacity-70 hover:!opacity-100"
                 onClick={(e) => {
                   e.stopPropagation();
                   if (tabs.length > 1) {
                     active && setLastActive(id);
-                    removeTab(id);
+                  } else {
+                    newTab();
                   }
+                  removeTab(id);
                 }}
               />
             </div>
