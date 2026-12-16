@@ -118,6 +118,9 @@ export default function Menu() {
     };
 
     const handleKey = (e) => {
+      const typing =
+        e.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
+      if (typing && !e.altKey) return;
       const key = `${e.altKey ? 'alt+' : ''}${e.shiftKey ? 'shift+' : ''}${e.key}`;
       const action = shortcuts[key];
 

@@ -1,16 +1,16 @@
-import { Suspense, memo } from 'react';
+import { memo } from 'react';
 import { Route, Routes } from 'react-router-dom';
-import Fallback from './fallback';
+import AppShell from './layouts/AppShell';
 
 const Routing = memo(({ pages }) => {
   return (
-    <Suspense fallback={<Fallback />}>
-      <Routes>
+    <Routes>
+      <Route element={<AppShell />}>
         {pages.map((page, index) => (
           <Route key={`${page.path}-${index}`} path={page.path} element={page.element} />
         ))}
-      </Routes>
-    </Suspense>
+      </Route>
+    </Routes>
   );
 });
 

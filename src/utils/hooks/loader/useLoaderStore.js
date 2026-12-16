@@ -19,7 +19,9 @@ const store = create((set) => ({
   activeFrameRef: null,
   showUI: true,
   zoomLevels: {},
+  viewerCount: 0,
 
+  adjustViewerCount: (delta) => set((state) => ({ viewerCount: state.viewerCount + delta })),
   toggleUI: () => set((state) => ({ showUI: !state.showUI })),
   setZoom: (tabId, zoom, frameRef) => {
     const ifr = frameRef?.current;

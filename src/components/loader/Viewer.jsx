@@ -20,6 +20,12 @@ const Viewer = ({ conf = {} }) => {
   const updateActiveFrameRef = loaderStore((state) => state.updateActiveFrameRef);
   const activeFrameRef = loaderStore((state) => state.activeFrameRef);
   const enableAlerts = conf.alerts ?? true;
+  const adjustViewerCount = loaderStore((state) => state.adjustViewerCount);
+
+  useEffect(() => {
+    adjustViewerCount(1);
+    return () => adjustViewerCount(-1);
+  }, [adjustViewerCount]);
 
   useEffect(() => {
     setFrameRefs(frameRefs);
