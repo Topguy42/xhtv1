@@ -66,17 +66,19 @@ const QuickLinks = ({ cls, nav = true, navigating }) => {
   }, [quickLinks]);
 
   const linkItem =
-    'flex flex-col items-center justify-center relative group w-[5.5rem] h-[5.5rem] rounded-xl cursor-pointer duration-150 hover:bg-white/8';
-  const linkLogo = 'w-10 h-10 flex items-center justify-center rounded-xl bg-white/8';
+    'flex flex-col items-center justify-center relative group w-[5.5rem] h-[5.5rem] rounded-xl cursor-pointer duration-150 hover:bg-white/5';
+  const newItem = `${linkItem} border border-white/10 hover:border-white/25`;
+  const linkLogo =
+    'w-10 h-10 flex items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] group-hover:border-white/25 duration-150';
 
   return (
     <div
       className={clsx(
-        'w-full max-w-[36rem] rounded-2xl border border-white/10 bg-white/[0.03] p-4',
+        'w-full max-w-[36rem] rounded-2xl border border-white/10 p-4',
         cls,
       )}
     >
-    <div className="text-xs mb-3 px-1 opacity-60">Quick links</div>
+    <div className="text-[0.7rem] uppercase tracking-[0.12em] mb-3 px-1 opacity-60">Quick links</div>
     <div className="flex flex-wrap gap-1">
       {quickLinks.map((link, i) => (
         <div key={i} className={linkItem} onClick={() => go(link.link)}>
@@ -134,7 +136,7 @@ const QuickLinks = ({ cls, nav = true, navigating }) => {
         </div>
       ))}
 
-      <div className={linkItem} onClick={() => setDialog({ add: true, edit: false, index: null })}>
+      <div className={newItem} onClick={() => setDialog({ add: true, edit: false, index: null })}>
         <div className={linkLogo}>
           <Plus className="w-7 h-7" />
         </div>
