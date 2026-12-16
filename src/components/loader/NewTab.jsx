@@ -1,6 +1,7 @@
 import Search from '../SearchContainer';
 import QuickLinks from '../QuickLinks';
 import Logo from '../Logo';
+import NewTabBackground from './NewTabBackground';
 
 import { process } from '/src/utils/hooks/loader/utils';
 
@@ -11,10 +12,13 @@ const NewTab = ({ id, updateFn, options = {} }) => {
     process: (input) => process(input, false, options.prType || 'auto', options.engine || undefined),
   };
   return (
-    <div className="h-full overflow-auto flex flex-col items-center justify-center p-6 gap-6">
-      <Logo size={80} options="mb-2" />
-      <Search nav={false} navigating={navigating} />
-      <QuickLinks nav={false} navigating={navigating} />
+    <div className="relative h-full overflow-hidden">
+      <NewTabBackground isLight={options.type === 'light'} />
+      <div className="relative h-full overflow-auto flex flex-col items-center justify-center p-6 gap-6">
+        <Logo size={80} options="mb-2" />
+        <Search nav={false} navigating={navigating} />
+        <QuickLinks nav={false} navigating={navigating} />
+      </div>
     </div>
   );
 };
