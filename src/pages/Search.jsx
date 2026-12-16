@@ -2,10 +2,11 @@ import Tabs from '/src/components/loader/Tabs';
 import Omnibox from '/src/components/loader/Omnibox';
 import Viewer from '/src/components/loader/Viewer';
 import Menu from '/src/components/loader/Menu';
+import SideNav from '/src/components/loader/SideNav';
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { process } from '/src/utils/hooks/loader/utils';
 import { useOptions } from '../utils/optionsContext';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import clsx from 'clsx';
 
 export default function Loader({ config = {} }) {
@@ -17,6 +18,7 @@ export default function Loader({ config = {} }) {
   const closeMenu = () => loaderStore.getState().showMenu && loaderStore.getState().toggleMenu();
   const sideColor = options.barColor || '#080808';
   const sidebarVisible = ui && showUI;
+  const addressRef = useRef(null);
 
   useEffect(() => {
     if (url && tabs.length > 0) {
@@ -43,8 +45,9 @@ export default function Loader({ config = {} }) {
           )}
           onClick={closeMenu}
         >
-          <Omnibox />
+          <Omnibox inputRef={addressRef} />
           <Tabs />
+          <SideNav onSearch={() => addressRef.current?.focus()} />
           <Menu />
         </aside>
       )}

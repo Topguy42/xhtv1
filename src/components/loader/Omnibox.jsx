@@ -9,7 +9,7 @@ import {
   Lock,
 } from 'lucide-react';
 import clsx from 'clsx';
-import { useState, useEffect, useRef, useMemo } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { process, openEmbed } from '/src/utils/hooks/loader/utils';
 import { useOptions } from '/src/utils/optionsContext';
@@ -36,11 +36,10 @@ const Action = ({ Icon, size = 15, action = () => alert('nothing here yet'), dis
   );
 };
 
-const Omnibox = () => {
+const Omnibox = ({ inputRef }) => {
   const [Icon, setIcon] = useState(Info);
   const activeTab = loaderStore((state) => state.tabs.find((tab) => tab.active));
   const { updateUrl, refreshTab, goBack, goForward, toggleMenu } = loaderStore();
-  const inputRef = useRef(null);
   const { options } = useOptions();
   const { state } = useLocation();
   const navigate = useNavigate();
