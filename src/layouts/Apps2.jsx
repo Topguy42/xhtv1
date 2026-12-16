@@ -1,6 +1,6 @@
 import Nav from '../layouts/Nav';
 import { useState, useMemo, useEffect, useCallback, memo, useRef } from 'react';
-import { Search, LayoutGrid, Play } from 'lucide-react';
+import { Search, LayoutGrid, Play, Star } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useOptions } from '/src/utils/optionsContext';
 import Pagination from '../components/Pagination';
@@ -8,14 +8,16 @@ import styles from '../styles/apps.module.css';
 import theme from '../styles/theming.module.css';
 import clsx from 'clsx';
 
-const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemStyles }) => {
+const FAV_KEY = 'hxt-favorites';
+
+const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemStyles, isFav, onToggleFav }) => {
   const [loaded, setLoaded] = useState(false);
   
   return (
     <div
       key={app.appName}
       className={clsx(
-        'flex-shrink-0',
+        'flex-shrink-0 relative',
         itemStyles.app,
         itemTheme.appItemColor,
         itemTheme[`theme-${itemTheme.current || 'hxt'}`],
@@ -23,6 +25,17 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
       )}
       onClick={!app.disabled ? () => onClick(app) : undefined}
     >
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleFav(app.appName);
+        }}
+        aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
+        className="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-[#ffffff15] hover:bg-[#ffffff25] transition-colors cursor-pointer"
+      >
+        <Star size={14} className={isFav ? 'fill-current' : undefined} />
+      </button>
       <div className="w-20 h-20 rounded-[12px] mb-4 overflow-hidden relative">
         {!loaded && !fallbackMap[app.appName] && (
           <div className="absolute inset-0 bg-gray-700 animate-pulse" />
@@ -49,7 +62,7 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
   );
 });
 
-const CategoryRow = memo(({ category, games, limit, onClick, fallback, onImgError, theme, styles }) => {
+const CategoryRow = memo(({ category, games, limit, onClick, fallback, onImgError, theme, styles, onPlayRandom, favSet, onToggleFav }) => {
   const [count, setCount] = useState(limit);
   const sentinel = useRef(null);
 
@@ -68,8 +81,16 @@ const CategoryRow = memo(({ category, games, limit, onClick, fallback, onImgErro
 
   return (
     <div className="mb-3 max-w-7xl mx-auto px-9">
-      <div className="flex items-center mb-1">
+      <div className="flex items-center justify-between mb-1">
         <h2 className="text-lg font-semibold tracking-tight">{category}</h2>
+        {onPlayRandom && (
+          <button
+            onClick={onPlayRandom}
+            className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 active:scale-[0.97] transition-colors whitespace-nowrap"
+          >
+            Play random
+          </button>
+        )}
       </div>
       <div className="flex flex-wrap justify-center pb-2">
         {games.slice(0, count).map((game) => (
@@ -81,6 +102,8 @@ const CategoryRow = memo(({ category, games, limit, onClick, fallback, onImgErro
             onImgError={onImgError}
             itemTheme={theme}
             itemStyles={styles}
+            isFav={favSet.has(game.appName)}
+            onToggleFav={onToggleFav}
           />
         ))}
       </div>
@@ -108,6 +131,25 @@ const Games = memo(() => {
   const [dlCount, setDlCount] = useState(0);
   const [showDl, setShowDl] = useState(false);
   const [dlGames, setDlGames] = useState([]);
+  const [showFav, setShowFav] = useState(false);
+  const [favs, setFavs] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(FAV_KEY)) || [];
+    } catch {
+      return [];
+    }
+  });
+  const favSet = useMemo(() => new Set(favs), [favs]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+    } catch {}
+  }, [favs]);
+
+  const toggleFav = useCallback((name) => {
+    setFavs((prev) => (prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]));
+  }, []);
 
   useEffect(() => {
     import('../utils/localGmLoader').then(async (m) => {
@@ -141,6 +183,10 @@ const Games = memo(() => {
       });
     }
     
+    if (showFav) {
+      toFilter = all.filter((game) => favSet.has(game.appName));
+    }
+
     if (q) {
       const fq = q.toLowerCase().trim().replace(/\s/g, '');
       toFilter = toFilter.filter((game) => {
@@ -152,7 +198,9 @@ const Games = memo(() => {
     const total = Math.ceil(toFilter.length / perPage);
     const paged = toFilter.slice((page - 1) * perPage, page * perPage);
     return { filteredGames: toFilter, paged, totalPages: total };
-  }, [all, showDl, dlGames, q, page, perPage]);
+  }, [all, showDl, showFav, favSet, dlGames, q, page, perPage]);
+
+  const favCount = useMemo(() => all.filter((game) => favSet.has(game.appName)).length, [all, favSet]);
 
   useEffect(() => {
     if (page > filtered.totalPages && filtered.totalPages > 0) setPage(1);
@@ -178,12 +226,20 @@ const Games = memo(() => {
 
   const handleBack = useCallback(() => {
     setShowDl(false);
+    setShowFav(false);
     setQ('');
     setPage(1);
   }, []);
 
   const handleViewDl = useCallback(() => {
     setShowDl(true);
+    setQ('');
+    setPage(1);
+  }, []);
+
+  const handleViewFav = useCallback(() => {
+    setShowFav(true);
+    setShowDl(false);
     setQ('');
     setPage(1);
   }, []);
@@ -203,7 +259,7 @@ const Games = memo(() => {
   return (
     <div className={`${styles.appContainer} w-full mx-auto`}>
       <div className="w-full px-4 py-4 flex justify-center mt-3 relative">
-        {showDl && (
+        {(showDl || showFav) && (
           <button
             onClick={handleBack}
             className="absolute cursor-pointer left-10 text-sm hover:opacity-80 transition-opacity whitespace-nowrap"
@@ -234,14 +290,8 @@ const Games = memo(() => {
         </div>
       )}
 
-      {!showDl && (
+      {!showDl && !showFav && (dlCount > 0 || favCount > 0) && (
         <div className="w-full flex justify-center gap-2 pb-1">
-          <button
-            onClick={playRandom}
-            className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 active:scale-[0.97] transition-colors whitespace-nowrap"
-          >
-            Play random
-          </button>
           {dlCount > 0 && (
             <button
               onClick={handleViewDl}
@@ -250,10 +300,18 @@ const Games = memo(() => {
               View Downloaded Games ({dlCount})
             </button>
           )}
+          {favCount > 0 && (
+            <button
+              onClick={handleViewFav}
+              className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 active:scale-[0.97] transition-colors whitespace-nowrap"
+            >
+              View Favorites ({favCount})
+            </button>
+          )}
         </div>
       )}
 
-      {q || showDl ? (
+      {q || showDl || showFav ? (
         <>
           <div className="flex flex-wrap justify-center pb-2">
             {filtered.paged.map((game) => (
@@ -265,9 +323,17 @@ const Games = memo(() => {
                 onImgError={handleImgError}
                 itemTheme={{ ...theme, current: options.theme || 'hxt' }}
                 itemStyles={styles}
+                isFav={favSet.has(game.appName)}
+                onToggleFav={toggleFav}
               />
             ))}
           </div>
+
+          {showFav && !q && filtered.filteredGames.length === 0 && (
+            <div className="text-center text-xs opacity-60 pb-7">
+              No favorite games yet. Click the star on a game to save it here.
+            </div>
+          )}
 
           {filtered.filteredGames.length > perPage && (
             <div className="flex flex-col items-center pb-7">
@@ -293,6 +359,9 @@ const Games = memo(() => {
               onImgError={handleImgError}
               theme={{ ...theme, current: options.theme || 'hxt' }}
               styles={styles}
+              onPlayRandom={cat === 'All Games' ? playRandom : undefined}
+              favSet={favSet}
+              onToggleFav={toggleFav}
             />
           ))}
         </div>
