@@ -1,5 +1,5 @@
 import Nav from '../layouts/Nav';
-import { useState, useMemo, useEffect, useCallback, memo } from 'react';
+import { useState, useMemo, useEffect, useCallback, memo, useRef } from 'react';
 import { Search, LayoutGrid, Play } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useOptions } from '/src/utils/optionsContext';
@@ -50,6 +50,22 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
 });
 
 const CategoryRow = memo(({ category, games, limit, onClick, onViewMore, fallback, onImgError, theme, styles }) => {
+  const [count, setCount] = useState(limit);
+  const sentinel = useRef(null);
+
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setCount((c) => Math.min(c + limit, games.length));
+      },
+      { rootMargin: '600px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [limit, games.length, count]);
+
   return (
     <div className="mb-3 max-w-7xl mx-auto px-9">
       <div className="flex items-center justify-between mb-1">
@@ -64,7 +80,7 @@ const CategoryRow = memo(({ category, games, limit, onClick, onViewMore, fallbac
         </div>
       </div>
       <div className="flex flex-wrap justify-center pb-2">
-        {games.slice(0, limit).map((game) => (
+        {games.slice(0, count).map((game) => (
           <AppCard
             key={game.appName}
             app={game}
@@ -76,6 +92,7 @@ const CategoryRow = memo(({ category, games, limit, onClick, onViewMore, fallbac
           />
         ))}
       </div>
+      {count < games.length && <div ref={sentinel} className="h-px" />}
     </div>
   );
 });
