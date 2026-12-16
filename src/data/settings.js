@@ -141,13 +141,6 @@ export const customizeConfig = ({ options, updateOption }) => ({
     type: 'switch',
     action: (b) => setTimeout(() => updateOption({ showTb: b }), 100),
   },
-  6: {
-    name: 'Donation button',
-    desc: 'Toggle whether you want the "Support us" button to show.',
-    value: options.donationBtn ?? true,
-    type: 'switch',
-    action: (b) => setTimeout(() => updateOption({ donationBtn: b }), 100),
-  },
   7: {
     name: 'Compact App Header',
     desc: 'Shrink the app/game header to a single line.',

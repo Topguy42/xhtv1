@@ -1,5 +1,5 @@
 import { useOptions } from '../utils/optionsContext';
-import { Bookmark, HeartPlus } from 'lucide-react';
+import { Bookmark } from 'lucide-react';
 import { memo, useCallback, useState } from 'react';
 import Disc from './Discord';
 import clsx from 'clsx';
@@ -12,24 +12,8 @@ const Footer = memo(() => {
     window.open('/ds', '_blank');
   }, []);
   return (
-    <div className="w-full fixed bottom-0 flex items-end justify-between p-2">
+    <div className="w-full fixed bottom-0 flex items-end justify-end p-2">
       {' '}
-      <div className="flex gap-2 items-center">
-        {options.donationBtn !== false && (
-          <a
-            href="https://ko-fi.com/I3I81MF4CH"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={clsx(
-              'flex gap-1 items-center cursor-pointer',
-              'hover:-translate-y-0.5 duration-200',
-            )}
-          >
-            {' '}
-            <HeartPlus className="w-4" /> Support us{' '}
-          </a>
-        )}
-      </div>{' '}
       <div className="flex gap-2 items-center">
         {' '}
         <div
