@@ -49,7 +49,7 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
   );
 });
 
-const CategoryRow = memo(({ category, games, limit, onClick, onViewMore, fallback, onImgError, theme, styles }) => {
+const CategoryRow = memo(({ category, games, limit, onClick, fallback, onImgError, theme, styles }) => {
   const [count, setCount] = useState(limit);
   const sentinel = useRef(null);
 
@@ -68,16 +68,8 @@ const CategoryRow = memo(({ category, games, limit, onClick, onViewMore, fallbac
 
   return (
     <div className="mb-3 max-w-7xl mx-auto px-9">
-      <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-3">
-          <h2 className="text-lg font-semibold tracking-tight">{category}</h2>
-          <button
-            onClick={() => onViewMore(category)}
-            className="text-xs px-3 py-1 rounded-lg border border-white/10 hover:bg-white/5 transition-colors"
-          >
-            View more
-          </button>
-        </div>
+      <div className="flex items-center mb-1">
+        <h2 className="text-lg font-semibold tracking-tight">{category}</h2>
       </div>
       <div className="flex flex-wrap justify-center pb-2">
         {games.slice(0, count).map((game) => (
@@ -112,7 +104,6 @@ const Games = memo(() => {
 
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
-  const [category, setCategory] = useState(null);
   const [fallback, setFallback] = useState({});
   const [dlCount, setDlCount] = useState(0);
   const [showDl, setShowDl] = useState(false);
@@ -148,8 +139,6 @@ const Games = memo(() => {
         const gmName = firstUrl?.split('/').pop()?.replace('.zip', '');
         return gmName && dlNames.has(gmName);
       });
-    } else if (category) {
-      toFilter = data[category] || [];
     }
     
     if (q) {
@@ -163,7 +152,7 @@ const Games = memo(() => {
     const total = Math.ceil(toFilter.length / perPage);
     const paged = toFilter.slice((page - 1) * perPage, page * perPage);
     return { filteredGames: toFilter, paged, totalPages: total };
-  }, [all, data, category, showDl, dlGames, q, page, perPage]);
+  }, [all, showDl, dlGames, q, page, perPage]);
 
   useEffect(() => {
     if (page > filtered.totalPages && filtered.totalPages > 0) setPage(1);
@@ -178,20 +167,16 @@ const Games = memo(() => {
     [nav],
   );
 
+  const playRandom = useCallback(() => {
+    navApp(all[Math.floor(Math.random() * all.length)]);
+  }, [all, navApp]);
+
   const handleSearch = useCallback((e) => {
     setQ(e.target.value);
-    setCategory(null);
-    setPage(1);
-  }, []);
-
-  const handleViewMore = useCallback((cat) => {
-    setCategory(cat);
-    setQ('');
     setPage(1);
   }, []);
 
   const handleBack = useCallback(() => {
-    setCategory(null);
     setShowDl(false);
     setQ('');
     setPage(1);
@@ -199,7 +184,6 @@ const Games = memo(() => {
 
   const handleViewDl = useCallback(() => {
     setShowDl(true);
-    setCategory(null);
     setQ('');
     setPage(1);
   }, []);
@@ -219,7 +203,7 @@ const Games = memo(() => {
   return (
     <div className={`${styles.appContainer} w-full mx-auto`}>
       <div className="w-full px-4 py-4 flex justify-center mt-3 relative">
-        {(category || showDl) && (
+        {showDl && (
           <button
             onClick={handleBack}
             className="absolute cursor-pointer left-10 text-sm hover:opacity-80 transition-opacity whitespace-nowrap"
@@ -250,18 +234,26 @@ const Games = memo(() => {
         </div>
       )}
 
-      {!category && !showDl && dlCount > 0 && (
-        <div className="w-full flex justify-center pb-1">
+      {!showDl && (
+        <div className="w-full flex justify-center gap-2 pb-1">
           <button
-            onClick={handleViewDl}
-            className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 transition-colors whitespace-nowrap"
+            onClick={playRandom}
+            className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 active:scale-[0.97] transition-colors whitespace-nowrap"
           >
-            View Downloaded Games ({dlCount})
+            Play random
           </button>
+          {dlCount > 0 && (
+            <button
+              onClick={handleViewDl}
+              className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 active:scale-[0.97] transition-colors whitespace-nowrap"
+            >
+              View Downloaded Games ({dlCount})
+            </button>
+          )}
         </div>
       )}
 
-      {q || category || showDl ? (
+      {q || showDl ? (
         <>
           <div className="flex flex-wrap justify-center pb-2">
             {filtered.paged.map((game) => (
@@ -297,7 +289,6 @@ const Games = memo(() => {
               games={games}
               limit={perPage}
               onClick={navApp}
-              onViewMore={handleViewMore}
               fallback={fallback}
               onImgError={handleImgError}
               theme={{ ...theme, current: options.theme || 'hxt' }}
