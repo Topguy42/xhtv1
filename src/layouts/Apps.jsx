@@ -115,11 +115,7 @@ const Apps = memo(() => {
   const navApp = useCallback(
     (app) => {
       if (!app) return;
-      nav("/search", {
-        state: {
-          url: app.url,
-        }
-      });
+      nav('/docs/r/', { state: { app } });
     },
     [nav],
   );

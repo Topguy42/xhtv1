@@ -10,25 +10,100 @@
   ],
   "apps": [
     {
-      "appName": "Placeholder",
-      "desc": "Placeholder",
-      "icon": "",
-      "url": "https://example.com/search",
-      "disabled": false
+      "appName": "TikTok",
+      "desc": "Short videos",
+      "icon": "https://www.google.com/s2/favicons?domain=tiktok.com&sz=128",
+      "url": "https://www.tiktok.com",
+      "disabled": false,
+      "local": false
     },
     {
-      "appName": "Placeholder",
-      "desc": "Placeholder",
-      "icon": "",
-      "url": "https://example.com/video",
-      "disabled": false
+      "appName": "Spotify",
+      "desc": "Music and podcasts",
+      "icon": "https://www.google.com/s2/favicons?domain=spotify.com&sz=128",
+      "url": "https://open.spotify.com",
+      "disabled": false,
+      "local": false
     },
     {
-      "appName": "Placeholder",
-      "desc": "Placeholder",
-      "icon": "",
-      "url": "https://example.com/chat",
-      "disabled": false
+      "appName": "GitHub",
+      "desc": "Code hosting",
+      "icon": "https://www.google.com/s2/favicons?domain=github.com&sz=128",
+      "url": "https://github.com",
+      "disabled": false,
+      "local": false
+    },
+    {
+      "appName": "YouTube",
+      "desc": "Videos",
+      "icon": "https://www.google.com/s2/favicons?domain=youtube.com&sz=128",
+      "url": "https://www.youtube.com",
+      "disabled": false,
+      "local": false
+    },
+    {
+      "appName": "Instagram",
+      "desc": "Photos and reels",
+      "icon": "https://www.google.com/s2/favicons?domain=instagram.com&sz=128",
+      "url": "https://www.instagram.com",
+      "disabled": false,
+      "local": false
+    },
+    {
+      "appName": "Reddit",
+      "desc": "Communities and discussion",
+      "icon": "https://www.google.com/s2/favicons?domain=reddit.com&sz=128",
+      "url": "https://www.reddit.com",
+      "disabled": false,
+      "local": false
+    },
+    {
+      "appName": "Discord",
+      "desc": "Chat and communities",
+      "icon": "https://www.google.com/s2/favicons?domain=discord.com&sz=128",
+      "url": "https://discord.com/app",
+      "disabled": false,
+      "local": false
+    },
+    {
+      "appName": "X",
+      "desc": "Posts and news",
+      "icon": "https://www.google.com/s2/favicons?domain=x.com&sz=128",
+      "url": "https://x.com",
+      "disabled": false,
+      "local": false
+    },
+    {
+      "appName": "Netflix",
+      "desc": "Movies and TV",
+      "icon": "https://www.google.com/s2/favicons?domain=netflix.com&sz=128",
+      "url": "https://www.netflix.com",
+      "disabled": false,
+      "local": false
+    },
+    {
+      "appName": "Twitch",
+      "desc": "Live streams",
+      "icon": "https://www.google.com/s2/favicons?domain=twitch.tv&sz=128",
+      "url": "https://www.twitch.tv",
+      "disabled": false,
+      "local": false
+    },
+    {
+      "appName": "Wikipedia",
+      "desc": "Encyclopedia",
+      "icon": "https://www.google.com/s2/favicons?domain=wikipedia.org&sz=128",
+      "url": "https://www.wikipedia.org",
+      "disabled": false,
+      "local": false
+    },
+    {
+      "appName": "Pinterest",
+      "desc": "Ideas and inspiration",
+      "icon": "https://www.google.com/s2/favicons?domain=pinterest.com&sz=128",
+      "url": "https://www.pinterest.com",
+      "disabled": false,
+      "local": false
     }
   ],
   "games": {
