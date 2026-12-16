@@ -362,6 +362,8 @@ export const meta = [
   },
 ];
 
+export const defaultSearchEngine = 'https://duckduckgo.com/?q=';
+
 export const searchConfig = [
   {
     option: 'Google',

@@ -4,6 +4,7 @@ import {
   appsPerPageConfig,
   navScaleConfig,
   searchConfig,
+  defaultSearchEngine,
   prConfig,
   designConfig,
 } from '/src/utils/config';
@@ -171,7 +172,7 @@ export const browsingConfig = ({ options, updateOption }) => ({
     name: 'Search Engine',
     desc: 'Choose the default search engine used for queries.',
     config: searchConfig,
-    value: find(searchConfig, (c) => c.value?.engine === options.engine, 0),
+    value: find(searchConfig, (c) => c.value?.engine === (options.engine ?? defaultSearchEngine), 0),
     type: 'select',
     action: (a) => updateOption(a),
   },

@@ -1,6 +1,7 @@
 import { mango } from './of.js';
 import whitelist from '/src/data/whitelist.json';
 import appsData from '/src/data/apps.json';
+import { defaultSearchEngine } from '/src/utils/config';
 
 const check = (inp, engine) => {
   const trimmed = inp.trim();
@@ -28,7 +29,7 @@ const scrwlist = new Set([
   )
 ]);
 
-export const process = (input, decode = false, prType, engine = "https://www.google.com/search?q=") => {
+export const process = (input, decode = false, prType, engine = defaultSearchEngine) => {
   const upwefix = '/portal/k12/';
   const eggowaffle = '/ham/';
   

@@ -87,7 +87,7 @@ const SearchContainer = memo(function SearchContainer({ cls, nav = true, navigat
   }, []);
 
   const placeholder = useMemo(
-    () => `Search ${options.engineName || 'Google'} or type URL`,
+    () => `Search ${options.engineName || 'DuckDuckGo'} or type URL`,
     [options.engineName],
   );
 
