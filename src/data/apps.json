@@ -33,124 +33,66 @@
   ],
   "games": {
     "Popular": [
-      {
-        "appName": "Placeholder",
-        "desc": "Placeholder",
-        "icon": "",
-        "url": "https://example.com/popular",
-        "disabled": false,
-        "local": false
-      }
+      { "appName": "Chat Bot AI (A.I GPT)", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/chat-bot-ai-ai-gpt", "disabled": false, "local": false },
+      { "appName": "Soundboard", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/soundboard", "disabled": false, "local": false },
+      { "appName": "Celeste", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/celeste", "disabled": false, "local": false },
+      { "appName": "Hollow Knight", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/hollow-knight", "disabled": false, "local": false },
+      { "appName": "Terraria", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/terraria", "disabled": false, "local": false }
     ],
     "Action": [
-      {
-        "appName": "Placeholder",
-        "desc": "Placeholder",
-        "icon": "",
-        "url": "https://example.com/action",
-        "disabled": false,
-        "local": false
-      }
-    ],
-    "Sports": [
-      {
-        "appName": "Placeholder",
-        "desc": "Placeholder",
-        "icon": "",
-        "url": "https://example.com/sports",
-        "disabled": false,
-        "local": false
-      }
+      { "appName": "Half Life", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/half-life", "disabled": false, "local": false },
+      { "appName": "Karlson", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/karlson", "disabled": false, "local": false },
+      { "appName": "Stick War: Legacy", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/stick-war-legacy", "disabled": false, "local": false },
+      { "appName": "ULTRAKILL", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/ultrakill", "disabled": false, "local": false }
     ],
     "Platformer": [
-      {
-        "appName": "Placeholder",
-        "desc": "Placeholder",
-        "icon": "",
-        "url": "https://example.com/platformer",
-        "disabled": false,
-        "local": false
-      }
-    ],
-    "Adventure": [
-      {
-        "appName": "Placeholder",
-        "desc": "Placeholder",
-        "icon": "",
-        "url": "https://example.com/adventure",
-        "disabled": false,
-        "local": false
-      }
-    ],
-    "Running": [
-      {
-        "appName": "Placeholder",
-        "desc": "Placeholder",
-        "icon": "",
-        "url": "https://example.com/running",
-        "disabled": false,
-        "local": false
-      }
-    ],
-    "Racing": [
-      {
-        "appName": "Placeholder",
-        "desc": "Placeholder",
-        "icon": "",
-        "url": "https://example.com/racing",
-        "disabled": false,
-        "local": false
-      }
+      { "appName": "Antonblast", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/antonblast", "disabled": false, "local": false },
+      { "appName": "Cuphead", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/cuphead", "disabled": false, "local": false },
+      { "appName": "Hollow Knight: Silksong", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/hollow-knight-silksong", "disabled": false, "local": false },
+      { "appName": "Pizza Tower", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/pizza-tower", "disabled": false, "local": false }
     ],
     "Puzzle": [
-      {
-        "appName": "Placeholder",
-        "desc": "Placeholder",
-        "icon": "",
-        "url": "https://example.com/puzzle",
-        "disabled": false,
-        "local": false
-      }
+      { "appName": "Just Shapes & Beats", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/just-shapes-beats", "disabled": false, "local": false }
     ],
     "Idle/Clicker": [
-      {
-        "appName": "Placeholder",
-        "desc": "Placeholder",
-        "icon": "",
-        "url": "https://example.com/idle",
-        "disabled": false,
-        "local": false
-      }
+      { "appName": "Clover Pit", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/clover-pit", "disabled": false, "local": false }
+    ],
+    "Running": [
+      { "appName": "Geometry Dash", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/geometry-dash", "disabled": false, "local": false },
+      { "appName": "Schoolboy Runaway", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/schoolboy-runaway", "disabled": false, "local": false },
+      { "appName": "Your Only Move Is HUSTLE", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/your-only-move-is-hustle", "disabled": false, "local": false }
+    ],
+    "Adventure": [
+      { "appName": "Bad Parenting 1", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/bad-parenting-1", "disabled": false, "local": false },
+      { "appName": "Lobotomy Corporation", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/lobotomy-corporation", "disabled": false, "local": false },
+      { "appName": "OMORI", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/omori", "disabled": false, "local": false },
+      { "appName": "Oneshot (LEGACY)", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/oneshot-legacy", "disabled": false, "local": false },
+      { "appName": "Sally Face", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/sally-face", "disabled": false, "local": false },
+      { "appName": "Untitled Goose Game", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/untitled-goose-game", "disabled": false, "local": false },
+      { "appName": "Yume Nikki", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/yume-nikki", "disabled": false, "local": false }
     ],
     "Sandbox/Creative": [
-      {
-        "appName": "Placeholder",
-        "desc": "Placeholder",
-        "icon": "",
-        "url": "https://example.com/sandbox",
-        "disabled": false,
-        "local": false
-      }
+      { "appName": "Minecraft 1.12.2", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/minecraft-1122", "disabled": false, "local": false },
+      { "appName": "People Playground", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/people-playground", "disabled": false, "local": false },
+      { "appName": "Slime Rancher", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/slime-rancher", "disabled": false, "local": false },
+      { "appName": "Totally Accurate Battle Simulator (TABS)", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/totally-accurate-battle-simulator-tabs", "disabled": false, "local": false }
     ],
     "Horror/Survival": [
-      {
-        "appName": "Placeholder",
-        "desc": "Placeholder",
-        "icon": "",
-        "url": "https://example.com/horror",
-        "disabled": false,
-        "local": false
-      }
+      { "appName": "60 Seconds! Reatomized", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/60-seconds-reatomized", "disabled": false, "local": false },
+      { "appName": "Baldi's Basics Plus", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/baldis-basics-plus", "disabled": false, "local": false },
+      { "appName": "Bendy and the Ink Machine", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/bendy-and-the-ink-machine", "disabled": false, "local": false },
+      { "appName": "Buckshot Roulette", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/buckshot-roulette", "disabled": false, "local": false },
+      { "appName": "Five Nights at Freddy's: Into The Pit", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/five-nights-at-freddys-into-the-pit", "disabled": false, "local": false },
+      { "appName": "Five Nights at Freddy's: Pizza Simulator", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/five-nights-at-freddys-pizza-simulator", "disabled": false, "local": false },
+      { "appName": "Five Nights at Freddy's: Sister Location", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/five-nights-at-freddys-sister-location", "disabled": false, "local": false },
+      { "appName": "Iron Lung", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/iron-lung", "disabled": false, "local": false },
+      { "appName": "Kindergarten", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/kindergarten", "disabled": false, "local": false },
+      { "appName": "Tattletail", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/tattletail", "disabled": false, "local": false },
+      { "appName": "That's Not My Neighbor", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/thats-not-my-neighbor", "disabled": false, "local": false }
     ],
     "Multiplayer": [
-      {
-        "appName": "Placeholder",
-        "desc": "Placeholder",
-        "icon": "",
-        "url": "https://example.com/multiplayer",
-        "disabled": false,
-        "local": false
-      }
+      { "appName": "R.E.P.O", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/repo", "disabled": false, "local": false },
+      { "appName": "WebFishing", "desc": "Browser game", "icon": "", "url": "https://genizymath.github.io/games/webfishing", "disabled": false, "local": false }
     ]
   }
 }
