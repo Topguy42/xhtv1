@@ -1,6 +1,6 @@
 import Nav from '../layouts/Nav';
-import { useState, useMemo, useEffect, useCallback, memo, useRef } from 'react';
-import { Search, LayoutGrid, ChevronLeft, ChevronRight, Play } from 'lucide-react';
+import { useState, useMemo, useEffect, useCallback, memo } from 'react';
+import { Search, LayoutGrid, Play } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useOptions } from '/src/utils/optionsContext';
 import Pagination from '../components/Pagination';
@@ -49,18 +49,7 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
   );
 });
 
-const CategoryRow = memo(({ category, games, onClick, onViewMore, fallback, onImgError, theme, styles }) => {
-  const ref = useRef(null);
-
-  const scroll = (dir) => {
-    if (ref.current) {
-      ref.current.scrollBy({
-        left: dir === 'left' ? -400 : 400,
-        behavior: 'smooth'
-      });
-    }
-  };
-
+const CategoryRow = memo(({ category, games, limit, onClick, onViewMore, fallback, onImgError, theme, styles }) => {
   return (
     <div className="mb-3 max-w-7xl mx-auto px-9">
       <div className="flex items-center justify-between mb-1">
@@ -73,29 +62,9 @@ const CategoryRow = memo(({ category, games, onClick, onViewMore, fallback, onIm
             View more
           </button>
         </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => scroll('left')}
-            className="p-2 rounded-lg border border-white/10 hover:bg-white/5 transition-colors"
-            aria-label="Scroll left"
-          >
-            <ChevronLeft size={20} />
-          </button>
-          <button
-            onClick={() => scroll('right')}
-            className="p-2 rounded-lg border border-white/10 hover:bg-white/5 transition-colors"
-            aria-label="Scroll right"
-          >
-            <ChevronRight size={20} />
-          </button>
-        </div>
       </div>
-      <div
-        ref={ref}
-        className="flex gap-1 overflow-x-auto pb-2 -ml-3 scrollbar-hide"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-      >
-        {games.map((game) => (
+      <div className="flex flex-wrap justify-center pb-2">
+        {games.slice(0, limit).map((game) => (
           <AppCard
             key={game.appName}
             app={game}
@@ -308,6 +277,7 @@ const Games = memo(() => {
               key={cat}
               category={cat}
               games={games}
+              limit={perPage}
               onClick={navApp}
               onViewMore={handleViewMore}
               fallback={fallback}
