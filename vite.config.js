@@ -214,8 +214,6 @@ export default defineConfig(({ command }) => {
     },
     define: {
       __ENVIRONMENT__: JSON.stringify(environment),
-      POPUNDER_ENABLED: JSON.stringify(process.env.POPUNDER_ENABLED),
-      POPUNDER_URL: JSON.stringify(process.env.POPUNDER_URL),
     },
   };
 });

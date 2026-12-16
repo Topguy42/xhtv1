@@ -76,16 +76,6 @@ export const privacyConfig = ({ options, updateOption, openPanic }) => {
     disabled: !options.tabName || options.tabName == meta[0].value.tabName,
   };
 
-  config[5] = {
-    name: 'Open about:blank on startup',
-    desc: 'When enabled, the about:blank tab opens automatically when you visit.',
-    value:
-      options.aboutBlankAutoOpen === true ||
-      (options.aboutBlank && options.aboutBlankAutoOpen !== false),
-    type: 'switch',
-    action: (b) => setTimeout(() => updateOption({ aboutBlankAutoOpen: b }), 100),
-  };
-
   config[6] = {
     name: 'Panic Key',
     desc: 'Enable or disable the panic key option.',
@@ -206,18 +196,6 @@ export const advancedConfig = ({ options, updateOption }) => ({
     type: 'input',
     action: (b) => updateOption({ wServer: b || null }),
   },
-  ...(POPUNDER_ENABLED === 'true'
-    ? {
-        3: {
-          name: 'Disable Ads',
-          desc: 'Enter a key to disable all ads. Given to Premium Supporters & Beta Testers.',
-          value: options.adKeyInput || options.adKey || '',
-          type: 'input',
-          inputValidation: 'adKey',
-          action: (b) => updateOption({ adKeyInput: b?.trim() || null }),
-        },
-      }
-    : {}),
   4: {
     name: 'Export Settings',
     desc: 'Download your current settings as a JSON file.',

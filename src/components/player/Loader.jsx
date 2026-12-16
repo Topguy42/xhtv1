@@ -87,7 +87,7 @@ const Loader = ({ theme, app }) => {
           ref={gmRef}
           onContextMenu={(e) => e.preventDefault()}
           className="w-full flex-grow"
-          sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-pointer-lock"
+          sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-pointer-lock"
         />
       ) : (
         <iframe src={app?.url} ref={gmRef} className="w-full flex-grow" />
