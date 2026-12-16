@@ -132,9 +132,8 @@ export default function Menu() {
   }, [newTab, clearTabs, fs, activeFrameRef, toggleUI, togEruda]);
 
   const cnt = clsx(
-    'absolute right-2 w-56 rounded-lg shadow-lg overflow-hidden text-sm z-50',
-    'border transition-all duration-200 origin-top-right',
-    showTabs ? 'mt-21' : 'mt-11',
+    'absolute left-2.5 top-12 w-56 rounded-xl shadow-2xl overflow-hidden text-sm z-50',
+    'border border-white/10 transition-all duration-200 origin-top-left',
     showMenu
       ? 'scale-100 opacity-100 pointer-events-auto'
       : 'scale-95 opacity-0 pointer-events-none',

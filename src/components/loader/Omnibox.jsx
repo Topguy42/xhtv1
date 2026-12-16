@@ -2,7 +2,6 @@ import {
   ArrowLeft,
   ArrowRight,
   RotateCw,
-  Folders,
   Menu,
   SquareArrowOutUpRight,
   Info,
@@ -22,7 +21,7 @@ const Action = ({ Icon, size = 15, action = () => alert('nothing here yet'), dis
     <button
       className={clsx(
         'flex justify-center items-center',
-        'h-6 w-7 rounded-md',
+        'h-7 w-8 rounded-md',
         disabled ? 'cursor-not-allowed opacity-70' : '',
         options.type != 'light' ? 'hover:bg-[#fff3]' : 'hover:bg-[#97979773]',
       )}
@@ -40,7 +39,7 @@ const Action = ({ Icon, size = 15, action = () => alert('nothing here yet'), dis
 const Omnibox = () => {
   const [Icon, setIcon] = useState(Info);
   const activeTab = loaderStore((state) => state.tabs.find((tab) => tab.active));
-  const { updateUrl, refreshTab, goBack, goForward, toggleTabs, toggleMenu, showUI } = loaderStore();
+  const { updateUrl, refreshTab, goBack, goForward, toggleMenu } = loaderStore();
   const inputRef = useRef(null);
   const { options } = useOptions();
   const { state } = useLocation();
@@ -99,34 +98,48 @@ const Omnibox = () => {
   }, [activeTab]);
 
   return (
-    <div className={clsx("h-10 flex items-center overflow-hidden gap-1 px-2", showUI ? '' : 'hidden')}>
-      <Action
-        Icon={ArrowLeft}
-        size="17"
-        action={() =>
-          activeTab &&
-          goBack(activeTab.id, () => {
-            setInput('');
-          })
-        }
-      />
-      {/** ^^ callback used if going back to a new tab only */}
-      <Action Icon={ArrowRight} size="17" action={() => activeTab && goForward(activeTab.id)} />
-      <Action Icon={RotateCw} size="16" action={() => activeTab && refreshTab(activeTab.id)} />
+    <div className="flex flex-col gap-2 p-2.5">
+      <div className="flex items-center gap-0.5">
+        <Action
+          Icon={ArrowLeft}
+          size="16"
+          action={() =>
+            activeTab &&
+            goBack(activeTab.id, () => {
+              setInput('');
+            })
+          }
+        />
+        <Action Icon={ArrowRight} size="16" action={() => activeTab && goForward(activeTab.id)} />
+        <Action Icon={RotateCw} size="15" action={() => activeTab && refreshTab(activeTab.id)} />
+        <div className="ml-auto flex items-center gap-0.5">
+          <Action
+            Icon={SquareArrowOutUpRight}
+            size="15"
+            action={() => openEmbed(activeTab?.url)}
+            disabled={activeTab?.url == 'tabs://new'}
+          />
+          <Action
+            Icon={Menu}
+            size="16"
+            action={(e) => {
+              e?.stopPropagation();
+              toggleMenu();
+            }}
+          />
+        </div>
+      </div>
       <div
-        className={clsx(
-          ' h-[calc(100%-8px)] w-full',
-          'rounded-lg border-1 flex items-center px-2 ml-1 mr-1',
-        )}
+        className="h-9 w-full rounded-lg border flex items-center px-2.5 focus-within:border-white/30 duration-150"
         style={{
-          backgroundColor: options.omninputColor || '#06080d8f',
-          borderColor: options.type == 'light' ? '#a1a1a173' : "#efefef30",
+          backgroundColor: options.omninputColor || '#ffffff0d',
+          borderColor: options.type == 'light' ? '#a1a1a173' : '#ffffff1a',
         }}
       >
-        <Icon size="15" />
+        <Icon size="14" className="shrink-0 opacity-60" />
         <input
-          className="h-full w-full outline-0 text-[0.8rem] ml-2"
-          placeholder="Search with Google or enter address"
+          className="h-full w-full outline-0 text-[0.8rem] ml-2 bg-transparent"
+          placeholder="Search or enter address"
           onSelect={() => setIcon(Search)}
           onBlur={() => updateIcon(iframeUrls[activeTab?.id])}
           value={input}
@@ -141,19 +154,8 @@ const Omnibox = () => {
               inputRef.current.blur();
             }
           }}
-        ></input>
+        />
       </div>
-      <Action
-        Icon={SquareArrowOutUpRight}
-        size="15"
-        action={() => openEmbed(activeTab?.url)}
-        disabled={activeTab?.url == 'tabs://new'}
-      />
-      <Action Icon={Folders} size="17" action={toggleTabs} />
-      <Action Icon={Menu} size="17" action={(e) => {
-        e?.stopPropagation();
-        toggleMenu();
-      }} />
     </div>
   );
 };

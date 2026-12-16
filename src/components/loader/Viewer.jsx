@@ -166,7 +166,7 @@ const Viewer = ({ conf = {} }) => {
             {active && (
               <div
                 className="absolute inset-0 w-full h-full flex items-center justify-center -z-20"
-                style={{ backgroundColor: options.tabBarColor || '#070e15' }}
+                style={{ backgroundColor: options.tabBarColor || '#080808' }}
               >
                 <Loader size={32} className="animate-spin" />
               </div>

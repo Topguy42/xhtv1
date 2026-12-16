@@ -1,71 +1,80 @@
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { Globe, X, Plus, Loader } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { useOptions } from '/src/utils/optionsContext'
+import { useOptions } from '/src/utils/optionsContext';
 import clsx from 'clsx';
 
 const TabBar = () => {
-  const { tabs, addTab, removeTab, setActive, showTabs, setLastActive, showUI } = loaderStore();
+  const { tabs, addTab, removeTab, setActive, setLastActive } = loaderStore();
   const { options } = useOptions();
 
-  return (
-    <div className={clsx("h-10 items-center overflow-hidden gap-1 px-1", showTabs && showUI ? 'flex' : 'hidden')} style={{ backgroundColor: options.tabBarColor || "#070e15" }}>
-      {tabs.map(({ title, id, active, isLoading, url }) => {
-        const showGlobe = url === 'tabs://new' || !isLoading;
-        return (
-          <div
-            className={clsx(
-              'flex flex-1 flex-shrink px-2 h-[calc(100%-7px)] min-w-[60px] max-w-[200px]',
-              'items-center border rounded-md duration-150',
-            )}
-            onClick={() => setActive(id)}
-            key={id}
-            style={{ backgroundColor: active ? options.tabColor || "#111e2fb0" : "", borderColor: active ? options.tabOutline || "#344646" : "#ffffff0c" }}
-          >
-            {showGlobe ? (
-              <Globe size={15} className="flex-shrink-0" />
-            ) : (
-              <Loader size={15} className="flex-shrink-0 animate-spin" />
-            )}
-            <span className="truncate text-[0.79rem] ml-1 min-w-0">{url === 'tabs://new' ? 'New Tab' : title}</span>
-            <X
-              size={13}
-              className={clsx("ml-auto flex-shrink-0 duration-200", tabs.length < 2 ? 'cursor-not-allowed opacity-50' : 'cursor-pointer',)}
-              onClick={(e) => {
-                e.stopPropagation();
-                if (tabs.length > 1) {
-                  active && setLastActive(id);
-                  removeTab(id);
-                }
-              }}
-            />
-          </div>
-        );
-      })}
+  const newTab = () => {
+    if (tabs.length < 20) {
+      const uuid = crypto.randomUUID();
+      addTab({ title: 'New Tab', id: uuid, url: 'tabs://new' });
+      setActive(uuid);
+    }
+  };
 
-      <button
-        disabled={tabs.length >= 20}
-        className={clsx(
-          'flex-none mx-1 w-6 h-6',
-          'flex items-center justify-center',
-          'duration-100 rounded-lg',
-          options.type != 'light' ? "hover:bg-[#ffffff1e]" : "hover:bg-[#a7a7a7]",
-          tabs.length >= 20 ? 'cursor-not-allowed opacity-50 hover:bg-transparent' : '',
-        )}
-        onClick={() => {
-          if (tabs.length < 20) {
-            let uuid = crypto.randomUUID();
-            addTab({
-              title: 'New Tab',
-              id: uuid,
-              url: "tabs://new"
-            });
-            setActive(uuid);
-          }
-        }}
-      >
-        <Plus size={15} />
-      </button>
+  return (
+    <div className="flex flex-col flex-1 min-h-0 px-2.5 pb-2.5">
+      <div className="flex items-center justify-between px-1 h-8 text-xs opacity-60">
+        <span>Tabs</span>
+        <button
+          disabled={tabs.length >= 20}
+          className={clsx(
+            'w-6 h-6 flex items-center justify-center rounded-md duration-100',
+            options.type != 'light' ? 'hover:bg-white/15' : 'hover:bg-[#a7a7a7]',
+            tabs.length >= 20 && 'cursor-not-allowed opacity-50 hover:bg-transparent',
+          )}
+          onClick={newTab}
+        >
+          <Plus size={15} />
+        </button>
+      </div>
+      <div className="flex flex-col gap-1 overflow-y-auto min-h-0">
+        {tabs.map(({ title, id, active, isLoading, url }) => {
+          const showGlobe = url === 'tabs://new' || !isLoading;
+          return (
+            <div
+              key={id}
+              onClick={() => setActive(id)}
+              className={clsx(
+                'group flex items-center gap-2 px-2.5 h-9 rounded-lg border cursor-pointer duration-150',
+                !active && 'hover:bg-white/5',
+              )}
+              style={{
+                backgroundColor: active ? options.tabColor || '#ffffff14' : '',
+                borderColor: active ? options.tabOutline || '#ffffff1f' : 'transparent',
+              }}
+            >
+              {showGlobe ? (
+                <Globe size={14} className="shrink-0 opacity-70" />
+              ) : (
+                <Loader size={14} className="shrink-0 animate-spin" />
+              )}
+              <span className="truncate text-[0.8rem] min-w-0 flex-1">
+                {url === 'tabs://new' ? 'New tab' : title}
+              </span>
+              <X
+                size={13}
+                className={clsx(
+                  'shrink-0 duration-150',
+                  tabs.length < 2
+                    ? 'cursor-not-allowed opacity-30'
+                    : 'cursor-pointer opacity-0 group-hover:opacity-70 hover:!opacity-100',
+                )}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (tabs.length > 1) {
+                    active && setLastActive(id);
+                    removeTab(id);
+                  }
+                }}
+              />
+            </div>
+          );
+        })}
+      </div>
     </div>
   );
 };

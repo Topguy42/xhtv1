@@ -6,15 +6,17 @@ import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { process } from '/src/utils/hooks/loader/utils';
 import { useOptions } from '../utils/optionsContext';
 import { useEffect } from 'react';
+import clsx from 'clsx';
 
 export default function Loader({ config = {} }) {
   const { url, ui = true, zoom, alerts = false } = config;
   const { options } = useOptions();
   const tabs = loaderStore((state) => state.tabs);
   const updateUrl = loaderStore((state) => state.updateUrl);
-  const barStyle = {
-    backgroundColor: options.barColor || '#09121e',
-  };
+  const showUI = loaderStore((state) => state.showUI);
+  const closeMenu = () => loaderStore.getState().showMenu && loaderStore.getState().toggleMenu();
+  const sideColor = options.barColor || '#080808';
+  const sidebarVisible = ui && showUI;
 
   useEffect(() => {
     if (url && tabs.length > 0) {
@@ -32,25 +34,30 @@ export default function Loader({ config = {} }) {
   }, []);
 
   return (
-    <div className="flex flex-col w-full h-screen">
+    <div className="flex w-full h-screen" style={{ backgroundColor: sideColor }}>
       {ui && (
-        <>
-          <div 
-            className="flex flex-col w-full" 
-            style={barStyle}
-            onClick={() => loaderStore.getState().showMenu && loaderStore.getState().toggleMenu()}
-          >
-            <Tabs />
-            <Omnibox />
-          </div>
+        <aside
+          className={clsx(
+            'relative w-64 shrink-0 flex-col border-r border-white/8 max-md:w-52',
+            sidebarVisible ? 'flex' : 'hidden',
+          )}
+          onClick={closeMenu}
+        >
+          <Omnibox />
+          <Tabs />
           <Menu />
-        </>
+        </aside>
       )}
-      <div 
-        className="flex-1 w-full"
-        onClick={() => loaderStore.getState().showMenu && loaderStore.getState().toggleMenu()}
-      >
-        <Viewer conf={{ zoom: zoom, alerts: alerts }} />
+      <div className={clsx('flex-1 min-w-0', sidebarVisible ? 'p-2' : '')} onClick={closeMenu}>
+        <div
+          className={clsx(
+            'w-full h-full overflow-hidden',
+            sidebarVisible && 'rounded-xl border border-white/10',
+          )}
+          style={{ backgroundColor: options.bgColor || '#000000' }}
+        >
+          <Viewer conf={{ zoom: zoom, alerts: alerts }} />
+        </div>
       </div>
     </div>
   );

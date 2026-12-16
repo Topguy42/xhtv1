@@ -11,14 +11,10 @@ const NewTab = ({ id, updateFn, options = {} }) => {
     process: (input) => process(input, false, options.prType || 'auto', options.engine || undefined),
   };
   return (
-    <div className="h-[calc(100%-100px)] flex flex-col items-center justify-center p-6 gap-8">
-      <div className="w-full max-w-2xl">
-        <div className="flex justify-center w-full">
-          <Logo options="w-[15.8rem] h-30 mr-5 mb-2" />
-        </div>
-        <Search nav={false} logo={false} cls="-mt-3 absolute z-50" navigating={navigating} />
-        <QuickLinks cls="mt-16" nav={false} navigating={navigating} />
-      </div>
+    <div className="h-full overflow-auto flex flex-col items-center justify-center p-6 gap-6">
+      <Logo size={80} options="mb-2" />
+      <Search nav={false} navigating={navigating} />
+      <QuickLinks nav={false} navigating={navigating} />
     </div>
   );
 };

@@ -13,7 +13,7 @@ const store = create((set) => ({
     },
   ],
   frameRefs: null,
-  showTabs: false,
+  showTabs: true,
   showMenu: false,
   iframeUrls: {},
   activeFrameRef: null,
