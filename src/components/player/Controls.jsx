@@ -13,7 +13,7 @@ export const Controls = ({ icon: Icon, fn, size = 18, className, children }) => 
         'h-7 flex justify-center items-center rounded-md cursor-pointer hover:opacity-60',
         children ? 'px-2 gap-2 min-w-7' : 'w-7',
         theming.appItemColor,
-        theming[`theme-${theme || 'default'}`],
+        theming[`theme-${theme || 'hxt'}`],
         className,
       )}
     >

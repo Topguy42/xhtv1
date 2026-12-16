@@ -67,7 +67,7 @@ const Footer = memo(() => {
           onClick={handleDs}
         >
           {' '}
-          <Disc className="w-4" fill={options.siteTextColor || '#a0b0c8'} /> Discord{' '}
+          <Disc className="w-4" fill={options.siteTextColor || '#e5e5e5'} /> Discord{' '}
         </div>{' '}
         <span className="text-gray-500">•</span>{' '}
         <div

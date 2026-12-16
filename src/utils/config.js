@@ -1,6 +1,35 @@
-import pkg from '../../package.json';
-
 export const themeConfig = [
+  {
+    option: 'hxt',
+    value: {
+      theme: 'hxt',
+      type: 'dark',
+      settingsContainerColor: '#0c0c0c',
+      navItemActive: '#ffffff',
+      settingsSearchBar: '#141414',
+      settingsPanelItemBackgroundColor: '#171717',
+      settingsDropdownColor: '#0f0f0f',
+      siteTextColor: '#e5e5e5',
+      bgDesignColor: '60, 60, 60',
+      glowWrapperColor: '255, 255, 255',
+      switchColor: '#262626',
+      switchEnabledColor: '#8a8a8a',
+      bgColor: '#000000',
+      quickModalBgColor: '#111111',
+      paginationTextColor: '#a3a3a3',
+      paginationBorderColor: '#ffffff1c',
+      paginationBgColor: '#0d0d0d',
+      paginationSelectedColor: '#ffffff33',
+      themeName: 'hxtTheme',
+      /* loader */
+      tabColor: '#ffffff14',
+      tabOutline: '#ffffff1f',
+      barColor: '#080808',
+      tabBarColor: '#080808',
+      omninputColor: '#ffffff0d',
+      menuColor: '#111111',
+    },
+  },
   {
     option: 'Midnight',
     value: {
@@ -257,7 +286,7 @@ export const meta = [
   {
     option: 'Default',
     value: {
-      tabName: `v5-${__ENVIRONMENT__}-${pkg.version}`,
+      tabName: 'hxt',
       tabIcon: './icon.svg',
     },
   },
@@ -572,6 +601,12 @@ export const prConfig = [
 
 export const designConfig = [
   {
+    option: 'None',
+    value: {
+      bgDesign: 'none',
+    },
+  },
+  {
     option: 'Dots',
     value: {
       bgDesign: 'dots',
@@ -600,12 +635,6 @@ export const designConfig = [
         linear-gradient(to right, rgba(${color},0.2) 1px, transparent 1px),
         linear-gradient(to bottom, rgba(${color},0.2) 1px, transparent 1px)
       `,
-    },
-  },
-  {
-    option: 'None',
-    value: {
-      bgDesign: 'none',
     },
   },
 ];

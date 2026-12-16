@@ -37,7 +37,7 @@ const DisableAds = ({ isOpen, onClose }) => {
   const cardBg = options.settingsPanelItemBackgroundColor || (light ? '#f3f4f6' : '#ffffff0c');
   const cardBorder = options.paginationBorderColor || (light ? '#d1d5db' : '#374151');
   const mutedText = options.paginationTextColor || (light ? '#4b5563' : '#9ca3af');
-  const actionColor = options.siteTextColor || '#a0b0c8';
+  const actionColor = options.siteTextColor || '#e5e5e5';
   const badgeText = light ? '#111827' : '#ffffff';
   const badgeBg = actionColor;
 

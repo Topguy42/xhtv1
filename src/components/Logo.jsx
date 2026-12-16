@@ -1,39 +1,25 @@
 import clsx from 'clsx';
+import { memo } from 'react';
 import { useOptions } from '/src/utils/optionsContext';
-import { memo, useMemo } from 'react';
 
-const Logo = memo(({ options, action, width, height }) => {
+const Logo = memo(({ options, action, size = 64 }) => {
   const { options: op } = useOptions();
-
-  const style = useMemo(() => {
-    const lightAdj = op.type === 'light' ? { filter: 'invert(80%)' } : {};
-    const dimensions = {
-      ...(width && { width }),
-      ...(height && { height }),
-    };
-    return { ...lightAdj, ...dimensions };
-  }, [op.type, width, height]);
-
-  const className = useMemo(
-    () =>
-      clsx(
-        options,
-        action && 'cursor-pointer duration-300 ease-out scale-[1.12] hover:scale-[1.15]',
-        'select-none',
-      ),
-    [options, action],
-  );
-
   return (
-    <img
-      src="/logo.svg"
-      className={className}
+    <span
       id="btn-logo"
-      draggable="false"
-      alt="logo"
       onClick={action}
-      style={style}
-    />
+      draggable="false"
+      role={action ? 'link' : undefined}
+      className={clsx(
+        'inline-block select-none font-bold leading-none',
+        op.type === 'light' ? 'text-black' : 'text-white',
+        action && 'cursor-pointer opacity-90 hover:opacity-100 duration-150',
+        options,
+      )}
+      style={{ fontSize: size, letterSpacing: '-0.06em' }}
+    >
+      hxt
+    </span>
   );
 });
 

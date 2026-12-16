@@ -23,7 +23,7 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
       className={clsx(
         itemStyles.app,
         itemTheme.appItemColor,
-        itemTheme[`theme-${itemTheme.current || 'default'}`],
+        itemTheme[`theme-${itemTheme.current || 'hxt'}`],
         app.disabled ? 'disabled cursor-not-allowed' : 'cursor-pointer',
       )}
       onClick={!app.disabled ? () => onClick(app) : undefined}
@@ -135,7 +135,7 @@ const Apps = memo(() => {
   );
 
   const searchBarCls = useMemo(
-    () => clsx(theme.appsSearchColor, theme[`theme-${options.theme || 'default'}`]),
+    () => clsx(theme.appsSearchColor, theme[`theme-${options.theme || 'hxt'}`]),
     [options.theme],
   );
 
@@ -169,7 +169,7 @@ const Apps = memo(() => {
             onClick={navApp}
             fallbackMap={fallback}
             onImgError={handleImgError}
-            itemTheme={{ ...theme, current: options.theme || 'default' }}
+            itemTheme={{ ...theme, current: options.theme || 'hxt' }}
             itemStyles={styles}
           />
         ))}

@@ -18,7 +18,7 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
         'flex-shrink-0',
         itemStyles.app,
         itemTheme.appItemColor,
-        itemTheme[`theme-${itemTheme.current || 'default'}`],
+        itemTheme[`theme-${itemTheme.current || 'hxt'}`],
         app.disabled ? 'disabled cursor-not-allowed' : 'cursor-pointer',
       )}
       onClick={!app.disabled ? () => onClick(app) : undefined}
@@ -223,7 +223,7 @@ const Games = memo(() => {
   );
 
   const searchCls = useMemo(
-    () => clsx(theme.appsSearchColor, theme[`theme-${options.theme || 'default'}`]),
+    () => clsx(theme.appsSearchColor, theme[`theme-${options.theme || 'hxt'}`]),
     [options.theme],
   );
 
@@ -284,7 +284,7 @@ const Games = memo(() => {
                 onClick={navApp}
                 fallbackMap={fallback}
                 onImgError={handleImgError}
-                itemTheme={{ ...theme, current: options.theme || 'default' }}
+                itemTheme={{ ...theme, current: options.theme || 'hxt' }}
                 itemStyles={styles}
               />
             ))}
@@ -312,7 +312,7 @@ const Games = memo(() => {
               onViewMore={handleViewMore}
               fallback={fallback}
               onImgError={handleImgError}
-              theme={{ ...theme, current: options.theme || 'default' }}
+              theme={{ ...theme, current: options.theme || 'hxt' }}
               styles={styles}
             />
           ))}

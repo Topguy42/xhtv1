@@ -105,9 +105,9 @@ const ThemedApp = memo(() => {
 
     return `
       body {
-        color: ${options.siteTextColor || '#a0b0c8'};
+        color: ${options.siteTextColor || '#e5e5e5'};
         background-image: ${bgDesignConfig};
-        background-color: ${options.bgColor || '#111827'};
+        background-color: ${options.bgColor || '#000000'};
       }
     `;
   }, [options.siteTextColor, options.bgDesign, options.bgDesignColor, options.bgColor]);
