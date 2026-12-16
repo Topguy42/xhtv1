@@ -20,7 +20,7 @@ const createParticles = (width, height) => {
   });
 };
 
-const NewTabBackground = ({ isLight = false }) => {
+const NewTabBackground = ({ isLight = false, intensity = 1 }) => {
   const canvasRef = useRef(null);
 
   useEffect(() => {
@@ -70,6 +70,7 @@ const NewTabBackground = ({ isLight = false }) => {
 
     const draw = () => {
       ctx.clearRect(0, 0, width, height);
+      ctx.globalAlpha = intensity;
 
       const radius = Math.max(width, height) * 0.45;
       for (let i = 0; i < 2; i++) {
@@ -144,7 +145,7 @@ const NewTabBackground = ({ isLight = false }) => {
       container.removeEventListener('pointermove', onPointerMove);
       container.removeEventListener('pointerleave', onPointerLeave);
     };
-  }, [isLight]);
+  }, [isLight, intensity]);
 
   return (
     <>

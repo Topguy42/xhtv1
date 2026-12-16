@@ -291,7 +291,7 @@ const Games = memo(() => {
       )}
 
       {!showDl && !showFav && (dlCount > 0 || favCount > 0) && (
-        <div className="w-full flex justify-center gap-2 pb-1">
+        <div className="w-full max-w-7xl mx-auto px-9 flex justify-end gap-2 pb-1">
           {dlCount > 0 && (
             <button
               onClick={handleViewDl}

@@ -6,6 +6,7 @@ import Tabs from '/src/components/loader/Tabs';
 import SideNav from '/src/components/loader/SideNav';
 import Menu from '/src/components/loader/Menu';
 import Viewer from '/src/components/loader/Viewer';
+import NewTabBackground from '/src/components/loader/NewTabBackground';
 import Fallback from '../fallback';
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { useOptions } from '/src/utils/optionsContext';
@@ -55,6 +56,11 @@ export default function AppShell() {
             <Viewer conf={{ alerts: false }} />
           </div>
         </div>
+        {pathname !== '/' && pathname !== '/search' && (
+          <div className="absolute inset-0 -z-10">
+            <NewTabBackground isLight={options.type === 'light'} intensity={0.45} />
+          </div>
+        )}
         <Suspense fallback={<Fallback />}>
           <Outlet />
         </Suspense>
