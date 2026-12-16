@@ -111,7 +111,7 @@ const SearchContainer = memo(function SearchContainer({ cls, nav = true, navigat
         id="search-div"
         className={clsx(
           'flex items-center gap-3 px-4 w-full h-[3.25rem] rounded-2xl',
-          'focus-within:border-white/40 focus-within:shadow-[0_0_0_1px_rgba(255,255,255,0.2),0_0_36px_rgba(255,255,255,0.12)] shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] duration-200',
+          'focus-within:border-white/30 duration-150',
           theme[`searchBarColor`],
           theme[`theme-${options.theme || 'hxt'}`],
         )}
