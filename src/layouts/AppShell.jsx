@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useRef } from 'react';
+import { Suspense, useEffect, useRef, useState } from 'react';
 import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import Omnibox from '/src/components/loader/Omnibox';
@@ -11,6 +11,8 @@ import Fallback from '../fallback';
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { useOptions } from '/src/utils/optionsContext';
 
+const CONDENSED_KEY = 'hxt-sidebar-condensed';
+
 export default function AppShell() {
   const { options } = useOptions();
   const navigate = useNavigate();
@@ -21,6 +23,22 @@ export default function AppShell() {
   const syncedKey = useRef(`${activeTab?.id}|${activeTab?.route}`);
   const sideColor = options.barColor || '#080808';
   const isWeb = pathname === '/search';
+  const [condensed, setCondensed] = useState(() => localStorage.getItem(CONDENSED_KEY) === '1');
+
+  useEffect(() => {
+    localStorage.setItem(CONDENSED_KEY, condensed ? '1' : '0');
+  }, [condensed]);
+
+  const toggleCondensed = () => setCondensed((c) => !c);
+
+  const focusAddress = () => {
+    if (condensed) {
+      setCondensed(false);
+      setTimeout(() => addressRef.current?.focus());
+    } else {
+      addressRef.current?.focus();
+    }
+  };
 
   const closeMenu = () => loaderStore.getState().showMenu && loaderStore.getState().toggleMenu();
 
@@ -36,15 +54,16 @@ export default function AppShell() {
     <div className="flex w-full h-screen">
       <aside
         className={clsx(
-          'relative w-64 shrink-0 flex-col border-r border-white/8 max-md:w-52',
+          'relative shrink-0 flex-col border-r border-white/8 transition-[width] duration-200',
+          condensed ? 'w-14' : 'w-64 max-md:w-52',
           showUI ? 'flex' : 'hidden',
         )}
         style={{ backgroundColor: sideColor }}
         onClick={closeMenu}
       >
-        <Omnibox inputRef={addressRef} />
-        <Tabs />
-        <SideNav onSearch={() => addressRef.current?.focus()} />
+        <Omnibox inputRef={addressRef} condensed={condensed} onToggleCondensed={toggleCondensed} />
+        <Tabs condensed={condensed} />
+        <SideNav onSearch={focusAddress} condensed={condensed} />
         <Menu />
       </aside>
       <main className="relative flex-1 min-w-0 h-screen overflow-auto" onClick={closeMenu}>

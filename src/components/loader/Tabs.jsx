@@ -1,24 +1,16 @@
-import { useEffect, useState } from 'react';
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import useTabNavigation from '/src/utils/hooks/loader/useTabNavigation';
 import { pages } from './pages';
-import { Globe, X, Plus, Loader, ChevronsDownUp, ChevronsUpDown } from 'lucide-react';
+import { Globe, X, Plus, Loader } from 'lucide-react';
 import { useOptions } from '/src/utils/optionsContext';
 import clsx from 'clsx';
 
-const CONDENSED_KEY = 'hxt-tabs-condensed';
-
 const pageIcon = (route) => Object.values(pages).find((page) => page.route === route)?.icon;
 
-const TabBar = () => {
+const TabBar = ({ condensed = false }) => {
   const { tabs, addTab, removeTab, setActive, setLastActive } = loaderStore();
   const { focusTab } = useTabNavigation();
   const { options } = useOptions();
-  const [condensed, setCondensed] = useState(() => localStorage.getItem(CONDENSED_KEY) === '1');
-
-  useEffect(() => {
-    localStorage.setItem(CONDENSED_KEY, condensed ? '1' : '0');
-  }, [condensed]);
 
   const newTab = () => {
     if (tabs.length < 20) {
@@ -28,41 +20,28 @@ const TabBar = () => {
     }
   };
 
-  const hoverBg = options.type != 'light' ? 'hover:bg-white/15' : 'hover:bg-[#a7a7a7]';
-
   return (
-    <div className="flex flex-col flex-1 min-h-0 px-2.5 pb-2.5">
-      <div className="flex items-center justify-between px-1 h-8 text-xs opacity-60">
-        <span>Tabs</span>
-        <div className="flex items-center gap-1">
-          <button
-            type="button"
-            aria-label={condensed ? 'Expand tabs' : 'Condense tabs'}
-            title={condensed ? 'Expand tabs' : 'Condense tabs'}
-            className={clsx('w-6 h-6 flex items-center justify-center rounded-md duration-150 cursor-pointer active:scale-90', hoverBg)}
-            onClick={() => setCondensed((c) => !c)}
-          >
-            {condensed ? <ChevronsUpDown size={15} /> : <ChevronsDownUp size={15} />}
-          </button>
-          <button
-            disabled={tabs.length >= 20}
-            className={clsx(
-              'group w-6 h-6 flex items-center justify-center rounded-md duration-150',
-              hoverBg,
-              tabs.length >= 20 ? 'cursor-not-allowed opacity-50 hover:bg-transparent' : 'active:scale-90',
-            )}
-            onClick={newTab}
-          >
-            <Plus size={15} className="duration-150 group-hover:rotate-90" />
-          </button>
-        </div>
-      </div>
+    <div className={clsx('flex flex-col flex-1 min-h-0 px-2.5 pb-2.5', condensed && 'items-center px-2')}>
       <div
         className={clsx(
-          'overflow-y-auto min-h-0',
-          condensed ? 'flex flex-wrap content-start gap-1' : 'flex flex-col gap-1',
+          'flex items-center h-8 text-xs opacity-60',
+          condensed ? 'justify-center' : 'justify-between px-1',
         )}
       >
+        {!condensed && <span>Tabs</span>}
+        <button
+          disabled={tabs.length >= 20}
+          className={clsx(
+            'group w-6 h-6 flex items-center justify-center rounded-md duration-150',
+            options.type != 'light' ? 'hover:bg-white/15' : 'hover:bg-[#a7a7a7]',
+            tabs.length >= 20 ? 'cursor-not-allowed opacity-50 hover:bg-transparent' : 'active:scale-90',
+          )}
+          onClick={newTab}
+        >
+          <Plus size={15} className="duration-150 group-hover:rotate-90" />
+        </button>
+      </div>
+      <div className={clsx('flex flex-col gap-1 overflow-y-auto min-h-0', condensed && 'items-center')}>
         {tabs.map(({ title, id, active, isLoading, url, route }) => {
           const showGlobe = url === 'tabs://new' || !isLoading;
           const PageIcon = route && pageIcon(route);

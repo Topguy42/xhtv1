@@ -7,6 +7,8 @@ import {
   Info,
   Search,
   Lock,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useState, useEffect, useMemo } from 'react';
@@ -15,10 +17,11 @@ import { process, openEmbed } from '/src/utils/hooks/loader/utils';
 import { useOptions } from '/src/utils/optionsContext';
 import { useLocation, useNavigate } from 'react-router-dom';
 
-const Action = ({ Icon, size = 15, action = () => alert('nothing here yet'), disabled = false }) => {
+const Action = ({ Icon, size = 15, action = () => alert('nothing here yet'), disabled = false, title }) => {
   const { options } = useOptions();
   return (
     <button
+      title={title}
       className={clsx(
         'flex justify-center items-center',
         'h-7 w-8 rounded-md duration-150',
@@ -36,7 +39,7 @@ const Action = ({ Icon, size = 15, action = () => alert('nothing here yet'), dis
   );
 };
 
-const Omnibox = ({ inputRef }) => {
+const Omnibox = ({ inputRef, condensed = false, onToggleCondensed }) => {
   const [Icon, setIcon] = useState(Info);
   const activeTab = loaderStore((state) => state.tabs.find((tab) => tab.active));
   const { updateUrl, openWebTab, refreshTab, goBack, goForward, toggleMenu } = loaderStore();
@@ -103,11 +106,12 @@ const Omnibox = ({ inputRef }) => {
   }, [activeTab]);
 
   return (
-    <div className="flex flex-col gap-2 p-2.5">
-      <div className="flex items-center gap-0.5">
+    <div className={clsx('flex flex-col gap-2 p-2.5', condensed && 'items-center')}>
+      <div className={clsx('flex items-center gap-0.5', condensed && 'flex-col')}>
         <Action
           Icon={ArrowLeft}
           size="16"
+          title="Back"
           action={() =>
             activeTab &&
             goBack(activeTab.id, () => {
@@ -115,52 +119,62 @@ const Omnibox = ({ inputRef }) => {
             })
           }
         />
-        <Action Icon={ArrowRight} size="16" action={() => activeTab && goForward(activeTab.id)} />
-        <Action Icon={RotateCw} size="15" action={() => activeTab && refreshTab(activeTab.id)} />
-        <div className="ml-auto flex items-center gap-0.5">
+        <Action Icon={ArrowRight} size="16" title="Forward" action={() => activeTab && goForward(activeTab.id)} />
+        <Action Icon={RotateCw} size="15" title="Reload" action={() => activeTab && refreshTab(activeTab.id)} />
+        <div className={clsx('flex items-center gap-0.5', condensed ? 'flex-col' : 'ml-auto')}>
           <Action
             Icon={SquareArrowOutUpRight}
             size="15"
+            title="Open in new window"
             action={() => openEmbed(activeTab?.url)}
             disabled={activeTab?.url == 'tabs://new'}
           />
           <Action
             Icon={Menu}
             size="16"
+            title="Menu"
             action={(e) => {
               e?.stopPropagation();
               toggleMenu();
             }}
           />
+          <Action
+            Icon={condensed ? PanelLeftOpen : PanelLeftClose}
+            size="15"
+            title={condensed ? 'Expand sidebar' : 'Condense sidebar'}
+            action={onToggleCondensed}
+          />
         </div>
       </div>
-      <div
-        className="h-9 w-full rounded-lg border flex items-center px-2.5 focus-within:border-white/30 duration-150"
-        style={{
-          backgroundColor: options.omninputColor || '#ffffff0d',
-          borderColor: options.type == 'light' ? '#a1a1a173' : '#ffffff1a',
-        }}
-      >
-        <Icon size="14" className="shrink-0 opacity-60" />
-        <input
-          className="h-full w-full outline-0 text-[0.8rem] ml-2 bg-transparent"
-          placeholder="Search or enter address"
-          onSelect={() => setIcon(Search)}
-          onBlur={() => updateIcon(iframeUrls[activeTab?.id])}
-          value={input}
-          ref={inputRef}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' && activeTab && input.length !== 0) {
-              const processedUrl = process(input, false, options.prType || 'auto', options.engine || undefined);
-              if (processedUrl) {
-                updateUrl(activeTab.id, processedUrl);
-              }
-              inputRef.current.blur();
-            }
+      {!condensed && (
+        <div
+          className="h-9 w-full rounded-lg border flex items-center px-2.5 focus-within:border-white/30 duration-150"
+          style={{
+            backgroundColor: options.omninputColor || '#ffffff0d',
+            borderColor: options.type == 'light' ? '#a1a1a173' : '#ffffff1a',
           }}
-        />
-      </div>
+        >
+          <Icon size="14" className="shrink-0 opacity-60" />
+          <input
+            className="h-full w-full outline-0 text-[0.8rem] ml-2 bg-transparent"
+            placeholder="Search or enter address"
+            onSelect={() => setIcon(Search)}
+            onBlur={() => updateIcon(iframeUrls[activeTab?.id])}
+            value={input}
+            ref={inputRef}
+            onChange={(e) => setInput(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && activeTab && input.length !== 0) {
+                const processedUrl = process(input, false, options.prType || 'auto', options.engine || undefined);
+                if (processedUrl) {
+                  updateUrl(activeTab.id, processedUrl);
+                }
+                inputRef.current.blur();
+              }
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 };
