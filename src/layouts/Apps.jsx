@@ -199,7 +199,7 @@ const AppLayout = () => {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
-      <Nav />
+      <Nav showLinks={false} />
       <div className={clsx('flex-1 overflow-y-auto', scrollCls)}>
         <Apps />
       </div>
