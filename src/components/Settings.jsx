@@ -13,8 +13,8 @@ const Type = ({ type, title }) => {
 
   return (
     <div className="mb-8">
-      <h2 className="text-xl font-medium mb-3 px-1">{title}</h2>
-      <div className="rounded-xl overflow-visible">
+      <h2 className="text-lg font-semibold tracking-tight mb-3 px-1">{title}</h2>
+      <div className="rounded-xl overflow-visible border border-white/10">
         {entries.map(([key, setting], index) => (
           <SettingsContainerItem 
             key={key} 

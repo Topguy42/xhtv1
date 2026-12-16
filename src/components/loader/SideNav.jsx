@@ -1,4 +1,4 @@
-import { Search, Gamepad2, Cog } from 'lucide-react';
+import { Search, LayoutGrid, Gamepad2, Cog } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { preload } from '/src/utils/preload';
 
@@ -7,6 +7,7 @@ const SideNav = ({ onSearch }) => {
 
   const items = [
     { name: 'Search', icon: Search, action: onSearch },
+    { name: 'Apps', icon: LayoutGrid, route: '/materials' },
     { name: 'Games', icon: Gamepad2, route: '/docs' },
     { name: 'Settings', icon: Cog, route: '/settings' },
   ];

@@ -42,7 +42,7 @@ const SettingsContainerItem = ({
         isLast && 'rounded-b-xl',
         disabled && 'opacity-50 pointer-events-none',
       )}
-      style={{ backgroundColor: options.settingsContainerColor || '#18283e' }}
+      style={{ backgroundColor: options.settingsContainerColor || '#0c0c0c' }}
     >
       <div className="flex-1 min-w-0 overflow-hidden">
         <p className="text-[0.9375rem] font-medium mb-0.5 truncate">{name}</p>

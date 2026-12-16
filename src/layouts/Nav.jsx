@@ -16,7 +16,7 @@ const navItems = [
   { name: 'Settings', id: 'btn-s', type: Cog, route: '/settings' },
 ];
 
-const Nav = memo(() => {
+const Nav = memo(({ showLinks = true }) => {
   const navigate = useNavigate();
   const { options } = useOptions();
 
@@ -51,9 +51,11 @@ const Nav = memo(() => {
       style={{ height: `${dimensions.navHeight}px` }}
     >
       <Logo size={Math.round(30 * scale)} action={handleLogoClick} />
-      <div className="flex items-center gap-1 ml-auto">
-        <NavItem items={items} />
-      </div>
+      {showLinks && (
+        <div className="flex items-center gap-1 ml-auto">
+          <NavItem items={items} />
+        </div>
+      )}
     </div>
   );
 });

@@ -128,7 +128,7 @@ const Settings = () => {
   return (
     <div className="flex flex-col h-screen">
       <div className="shrink-0">
-        <Nav />
+        <Nav showLinks={false} />
       </div>
 
       <div className="flex flex-1 overflow-hidden">
@@ -136,18 +136,18 @@ const Settings = () => {
           className={clsx(
             theme['settings-panelColor'],
             theme[`theme-${options.theme || 'hxt'}`],
-            'w-60 shrink-0 overflow-y-auto p-2 pt-3',
+            'w-60 shrink-0 overflow-y-auto p-3 pt-4',
           )}
         >
           <div
-            className="flex items-center max-w-52 h-7 rounded-lg mx-auto px-2"
-            style={{ backgroundColor: options.settingsSearchBar || '#3c475a' }}
+            className="flex items-center h-9 rounded-lg border border-white/10 px-2.5"
+            style={{ backgroundColor: options.settingsSearchBar || '#141414' }}
           >
-            <Search className="w-4 mr-1.5" />
+            <Search className="w-3.5 h-3.5 mr-2 shrink-0 opacity-60" />
             <input
               type="text"
               placeholder="Filter settings"
-              className="bg-transparent outline-hidden w-full text-sm"
+              className="bg-transparent outline-hidden w-full text-[0.8rem]"
               value={q}
               onChange={(e) => setQ(e.target.value)}
             />
@@ -164,30 +164,30 @@ const Settings = () => {
             </div>
           )}
 
-          <div className="flex flex-col gap-3 mt-5">
+          <div className="flex flex-col gap-1 mt-4">
             {filtered.map(({ name, icon: Icon, items }) => {
               const matched = fq ? items.filter((i) => i.name.toLowerCase().includes(fq)) : [];
               return (
                 <div
                   key={name}
                   className={clsx(
-                    'w-full flex flex-col rounded-xl duration-75 cursor-pointer px-5 py-2',
-                    content !== name && 'bg-transparent hover:bg-[#ffffff23]',
+                    'w-full flex flex-col rounded-lg duration-150 cursor-pointer px-3 py-2',
+                    content !== name && 'hover:bg-white/5',
                   )}
                   style={{
                     backgroundColor:
                       content === name
-                        ? options.settingsPanelItemBackgroundColor || '#405a77'
+                        ? options.settingsPanelItemBackgroundColor || '#171717'
                         : undefined,
                   }}
                   onClick={() => setContent((prev) => (prev === name ? '' : name))}
                 >
-                  <div className="flex items-center h-6">
-                    <Icon className="w-5" />
-                    <p className="mx-4">{name}</p>
+                  <div className="flex items-center gap-2.5 h-6 text-[0.8rem]">
+                    <Icon size={14} className="shrink-0 opacity-70" />
+                    <p>{name}</p>
                   </div>
                   {matched.length > 0 && (
-                    <p className="ml-9 text-xs text-gray-400 truncate">
+                    <p className="ml-6 text-xs text-gray-400 truncate">
                       {matched.map((i) => i.name).join(', ')}
                     </p>
                   )}

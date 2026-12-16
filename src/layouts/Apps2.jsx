@@ -65,10 +65,10 @@ const CategoryRow = memo(({ category, games, onClick, onViewMore, fallback, onIm
     <div className="mb-3 max-w-7xl mx-auto px-9">
       <div className="flex items-center justify-between mb-1">
         <div className="flex items-center gap-3">
-          <h2 className="text-2xl font-bold">{category}</h2>
+          <h2 className="text-lg font-semibold tracking-tight">{category}</h2>
           <button
             onClick={() => onViewMore(category)}
-            className="text-xs px-3 py-1 rounded-full bg-[#ffffff10] hover:bg-[#ffffff18] transition-colors"
+            className="text-xs px-3 py-1 rounded-lg border border-white/10 hover:bg-white/5 transition-colors"
           >
             View more
           </button>
@@ -76,14 +76,14 @@ const CategoryRow = memo(({ category, games, onClick, onViewMore, fallback, onIm
         <div className="flex gap-2">
           <button
             onClick={() => scroll('left')}
-            className="p-2 rounded-full bg-[#ffffff10] hover:bg-[#ffffff18] transition-colors"
+            className="p-2 rounded-lg border border-white/10 hover:bg-white/5 transition-colors"
             aria-label="Scroll left"
           >
             <ChevronLeft size={20} />
           </button>
           <button
             onClick={() => scroll('right')}
-            className="p-2 rounded-full bg-[#ffffff10] hover:bg-[#ffffff18] transition-colors"
+            className="p-2 rounded-lg border border-white/10 hover:bg-white/5 transition-colors"
             aria-label="Scroll right"
           >
             <ChevronRight size={20} />
@@ -242,7 +242,7 @@ const Games = memo(() => {
         )}
         <div
           className={clsx(
-            'relative flex items-center gap-2.5 rounded-[10px] px-3 w-[600px] h-11',
+            'relative flex items-center gap-2.5 rounded-lg px-3 w-full max-w-[600px] h-10',
             searchCls,
           )}
         >
@@ -267,7 +267,7 @@ const Games = memo(() => {
         <div className="w-full flex justify-center pb-1">
           <button
             onClick={handleViewDl}
-            className="cursor-pointer text-xs hover:opacity-80 transition-opacity whitespace-nowrap"
+            className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 transition-colors whitespace-nowrap"
           >
             View Downloaded Games ({dlCount})
           </button>
@@ -335,7 +335,7 @@ const GamesLayout = () => {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
-      <Nav />
+      <Nav showLinks={false} />
       <div className={clsx('flex-1 overflow-y-auto', scrollCls)}>
         <Games />
       </div>
