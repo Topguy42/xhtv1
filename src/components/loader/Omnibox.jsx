@@ -21,8 +21,8 @@ const Action = ({ Icon, size = 15, action = () => alert('nothing here yet'), dis
     <button
       className={clsx(
         'flex justify-center items-center',
-        'h-7 w-8 rounded-md',
-        disabled ? 'cursor-not-allowed opacity-70' : '',
+        'h-7 w-8 rounded-md duration-150',
+        disabled ? 'cursor-not-allowed opacity-70' : 'active:scale-90',
         options.type != 'light' ? 'hover:bg-[#fff3]' : 'hover:bg-[#97979773]',
       )}
       onClick={(e) => {

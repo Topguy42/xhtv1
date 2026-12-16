@@ -27,13 +27,13 @@ const TabBar = () => {
         <button
           disabled={tabs.length >= 20}
           className={clsx(
-            'w-6 h-6 flex items-center justify-center rounded-md duration-100',
+            'group w-6 h-6 flex items-center justify-center rounded-md duration-150',
             options.type != 'light' ? 'hover:bg-white/15' : 'hover:bg-[#a7a7a7]',
-            tabs.length >= 20 && 'cursor-not-allowed opacity-50 hover:bg-transparent',
+            tabs.length >= 20 ? 'cursor-not-allowed opacity-50 hover:bg-transparent' : 'active:scale-90',
           )}
           onClick={newTab}
         >
-          <Plus size={15} />
+          <Plus size={15} className="duration-150 group-hover:rotate-90" />
         </button>
       </div>
       <div className="flex flex-col gap-1 overflow-y-auto min-h-0">
@@ -48,6 +48,7 @@ const TabBar = () => {
                 'group flex items-center gap-2 px-2.5 h-9 rounded-lg border cursor-pointer duration-150',
                 !active && 'hover:bg-white/5',
                 active && 'shadow-[inset_2px_0_0_0_rgba(255,255,255,0.85)]',
+                'active:scale-[0.985]',
               )}
               style={{
                 backgroundColor: active ? options.tabColor || '#ffffff14' : '',

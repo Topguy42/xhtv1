@@ -66,10 +66,10 @@ const QuickLinks = ({ cls, nav = true, navigating }) => {
   }, [quickLinks]);
 
   const linkItem =
-    'flex flex-col items-center justify-center relative group w-[5.5rem] h-[5.5rem] rounded-xl cursor-pointer duration-150 hover:bg-white/5';
+    'flex flex-col items-center justify-center relative group w-[5.5rem] h-[5.5rem] rounded-xl cursor-pointer duration-150 hover:bg-white/5 active:scale-[0.97]';
   const newItem = `${linkItem} border border-white/10 hover:border-white/25`;
   const linkLogo =
-    'w-10 h-10 flex items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] group-hover:border-white/25 duration-150';
+    'w-10 h-10 flex items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] group-hover:border-white/25 group-hover:scale-105 duration-150';
 
   return (
     <div

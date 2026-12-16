@@ -19,9 +19,9 @@ const SideNav = ({ onSearch }) => {
           type="button"
           onClick={action ?? (() => openPage(page))}
           onMouseEnter={() => page && preload(page.route)}
-          className="flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-left text-[0.8rem] hover:bg-white/5 duration-150"
+          className="group flex items-center gap-2.5 px-2.5 h-9 rounded-lg text-left text-[0.8rem] hover:bg-white/5 active:scale-[0.98] duration-150"
         >
-          <Icon size={14} className="shrink-0 opacity-70" />
+          <Icon size={14} className="shrink-0 opacity-70 group-hover:opacity-100 duration-150" />
           <span className="truncate">{name}</span>
         </button>
       ))}
