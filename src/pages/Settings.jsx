@@ -171,7 +171,7 @@ const Settings = () => {
                 <div
                   key={name}
                   className={clsx(
-                    'w-full flex flex-col rounded-lg duration-150 cursor-pointer px-3 py-2',
+                    'group w-full flex flex-col rounded-lg duration-150 cursor-pointer px-3 py-2 active:scale-[0.98]',
                     content !== name && 'hover:bg-white/5',
                   )}
                   style={{
@@ -183,7 +183,7 @@ const Settings = () => {
                   onClick={() => setContent((prev) => (prev === name ? '' : name))}
                 >
                   <div className="flex items-center gap-2.5 h-6 text-[0.8rem]">
-                    <Icon size={14} className="shrink-0 opacity-70" />
+                    <Icon size={14} className="shrink-0 opacity-70 group-hover:opacity-100 duration-150" />
                     <p>{name}</p>
                   </div>
                   {matched.length > 0 && (
