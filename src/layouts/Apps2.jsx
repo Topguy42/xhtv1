@@ -172,7 +172,8 @@ const Games = memo(() => {
   const navApp = useCallback(
     (app) => {
       if (!app) return;
-      nav('/docs/r/', { state: { app } });
+      if (app.local) nav('/docs/r', { state: { app } });
+      else nav('/search', { state: { url: app.url, title: app.appName } });
     },
     [nav],
   );

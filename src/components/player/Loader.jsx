@@ -1,5 +1,4 @@
 import { useRef, useState, useCallback } from 'react';
-import Search from '/src/pages/Search';
 import {
   Maximize2,
   SquareArrowOutUpRight,
@@ -21,7 +20,7 @@ import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 const Loader = ({ theme, app }) => {
   const nav = useNavigate();
   const gmRef = useRef(null);
-  const [zoom, setZoom] = useState(1);
+  const [, setZoom] = useState(1);
   const { gmUrl, loading, downloading } = useLocalGmLoader(app);
   const isLocal = app?.local;
   const activeFrameRef = loaderStore((state) => state.activeFrameRef);
@@ -91,7 +90,7 @@ const Loader = ({ theme, app }) => {
           sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-pointer-lock"
         />
       ) : (
-        <Search config={{ url: app?.url, ui: false, zoom: zoom, alerts: false }} />
+        <iframe src={app?.url} ref={gmRef} className="w-full flex-grow" />
       )}
 
       <div className="p-2.5 flex gap-2 border-t">

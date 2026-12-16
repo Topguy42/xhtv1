@@ -1,10 +1,15 @@
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
+import useTabNavigation from '/src/utils/hooks/loader/useTabNavigation';
+import { pages } from './pages';
 import { Globe, X, Plus, Loader } from 'lucide-react';
 import { useOptions } from '/src/utils/optionsContext';
 import clsx from 'clsx';
 
+const pageIcon = (route) => Object.values(pages).find((page) => page.route === route)?.icon;
+
 const TabBar = () => {
   const { tabs, addTab, removeTab, setActive, setLastActive } = loaderStore();
+  const { focusTab } = useTabNavigation();
   const { options } = useOptions();
 
   const newTab = () => {
@@ -32,12 +37,13 @@ const TabBar = () => {
         </button>
       </div>
       <div className="flex flex-col gap-1 overflow-y-auto min-h-0">
-        {tabs.map(({ title, id, active, isLoading, url }) => {
+        {tabs.map(({ title, id, active, isLoading, url, route }) => {
           const showGlobe = url === 'tabs://new' || !isLoading;
+          const PageIcon = route && pageIcon(route);
           return (
             <div
               key={id}
-              onClick={() => setActive(id)}
+              onClick={() => focusTab(id)}
               className={clsx(
                 'group flex items-center gap-2 px-2.5 h-9 rounded-lg border cursor-pointer duration-150',
                 !active && 'hover:bg-white/5',
@@ -47,7 +53,9 @@ const TabBar = () => {
                 borderColor: active ? options.tabOutline || '#ffffff1f' : 'transparent',
               }}
             >
-              {showGlobe ? (
+              {PageIcon ? (
+                <PageIcon size={14} className="shrink-0 opacity-70" />
+              ) : showGlobe ? (
                 <Globe size={14} className="shrink-0 opacity-70" />
               ) : (
                 <Loader size={14} className="shrink-0 animate-spin" />

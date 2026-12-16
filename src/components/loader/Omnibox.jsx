@@ -39,9 +39,9 @@ const Action = ({ Icon, size = 15, action = () => alert('nothing here yet'), dis
 const Omnibox = ({ inputRef }) => {
   const [Icon, setIcon] = useState(Info);
   const activeTab = loaderStore((state) => state.tabs.find((tab) => tab.active));
-  const { updateUrl, refreshTab, goBack, goForward, toggleMenu } = loaderStore();
+  const { updateUrl, openWebTab, refreshTab, goBack, goForward, toggleMenu } = loaderStore();
   const { options } = useOptions();
-  const { state } = useLocation();
+  const { state, pathname } = useLocation();
   const navigate = useNavigate();
   const { iframeUrls } = loaderStore();
 
@@ -72,7 +72,9 @@ const Omnibox = ({ inputRef }) => {
 
   useEffect(() => {
     const url = iframeUrls[activeTab?.id];
-    if (activeTab?.url === 'tabs://new') {
+    if (activeTab?.route) {
+      setInput(activeTab.url);
+    } else if (activeTab?.url === 'tabs://new') {
       setInput('');
     } else if (url && url !== 'about:blank') {
       setInput(getDisplayUrl(url));
@@ -81,14 +83,18 @@ const Omnibox = ({ inputRef }) => {
   }, [iframeUrls, activeTab?.id]);
 
   useEffect(() => {
-    if (state?.url && activeTab) {
+    if (state?.url) {
       const processedUrl = process(state.url, false, options.prType || 'auto', options.engine || undefined);
       if (processedUrl) {
-        updateUrl(activeTab.id, processedUrl);
+        if (activeTab?.url === 'tabs://new') {
+          updateUrl(activeTab.id, processedUrl);
+        } else {
+          openWebTab({ title: state.title, url: processedUrl });
+        }
       }
-      navigate('.', { replace: true, state: {} });
+      navigate(pathname, { replace: true, state: {} });
     }
-  }, [state?.url, activeTab?.id]);
+  }, [state?.url]);
 
   useEffect(() => {
     if (activeTab) {

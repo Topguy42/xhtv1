@@ -20,12 +20,6 @@ const Viewer = ({ conf = {} }) => {
   const updateActiveFrameRef = loaderStore((state) => state.updateActiveFrameRef);
   const activeFrameRef = loaderStore((state) => state.activeFrameRef);
   const enableAlerts = conf.alerts ?? true;
-  const adjustViewerCount = loaderStore((state) => state.adjustViewerCount);
-
-  useEffect(() => {
-    adjustViewerCount(1);
-    return () => adjustViewerCount(-1);
-  }, [adjustViewerCount]);
 
   useEffect(() => {
     setFrameRefs(frameRefs);
@@ -159,8 +153,8 @@ const Viewer = ({ conf = {} }) => {
 
   return (
     <div className="relative w-full h-full">
-      {tabs.map(({ id, url, active }) => {
-        if (url === 'tabs://new') return null;
+      {tabs.map(({ id, url, active, route }) => {
+        if (url === 'tabs://new' || route) return null;
         return (
           <div
             key={id}

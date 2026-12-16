@@ -1,10 +1,11 @@
 import { Suspense, useEffect, useRef } from 'react';
-import { Outlet, useNavigate } from 'react-router-dom';
+import { Outlet, useLocation, useNavigate } from 'react-router-dom';
 import clsx from 'clsx';
 import Omnibox from '/src/components/loader/Omnibox';
 import Tabs from '/src/components/loader/Tabs';
 import SideNav from '/src/components/loader/SideNav';
 import Menu from '/src/components/loader/Menu';
+import Viewer from '/src/components/loader/Viewer';
 import Fallback from '../fallback';
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { useOptions } from '/src/utils/optionsContext';
@@ -12,21 +13,23 @@ import { useOptions } from '/src/utils/optionsContext';
 export default function AppShell() {
   const { options } = useOptions();
   const navigate = useNavigate();
-  const tabs = loaderStore((state) => state.tabs);
-  const viewerCount = loaderStore((state) => state.viewerCount);
+  const { pathname } = useLocation();
+  const activeTab = loaderStore((state) => state.tabs.find((tab) => tab.active));
   const showUI = loaderStore((state) => state.showUI);
   const addressRef = useRef(null);
-  const prevTabs = useRef(tabs);
+  const syncedKey = useRef(`${activeTab?.id}|${activeTab?.route}`);
   const sideColor = options.barColor || '#080808';
+  const isWeb = pathname === '/search';
 
   const closeMenu = () => loaderStore.getState().showMenu && loaderStore.getState().toggleMenu();
 
   useEffect(() => {
-    if (prevTabs.current === tabs) return;
-    prevTabs.current = tabs;
-    //tab changes from the sidebar only show up in the viewer on /search
-    if (viewerCount === 0) navigate('/search');
-  }, [tabs]);
+    const key = `${activeTab?.id}|${activeTab?.route}`;
+    if (key === syncedKey.current) return;
+    syncedKey.current = key;
+    const target = activeTab?.route ?? '/search';
+    if (pathname !== target) navigate(target);
+  }, [activeTab?.id, activeTab?.route]);
 
   return (
     <div className="flex w-full h-screen">
@@ -43,7 +46,15 @@ export default function AppShell() {
         <SideNav onSearch={() => addressRef.current?.focus()} />
         <Menu />
       </aside>
-      <main className="flex-1 min-w-0 h-screen overflow-auto" onClick={closeMenu}>
+      <main className="relative flex-1 min-w-0 h-screen overflow-auto" onClick={closeMenu}>
+        <div className={clsx('absolute inset-0', showUI && 'p-2', !isWeb && 'hidden')}>
+          <div
+            className={clsx('w-full h-full overflow-hidden', showUI && 'rounded-xl border border-white/10')}
+            style={{ backgroundColor: options.bgColor || '#000000' }}
+          >
+            <Viewer conf={{ alerts: false }} />
+          </div>
+        </div>
         <Suspense fallback={<Fallback />}>
           <Outlet />
         </Suspense>

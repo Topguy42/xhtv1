@@ -1,5 +1,18 @@
 import { create } from 'zustand';
 
+const MAX_TABS = 20;
+
+const createTab = ({ title, url, route, isLoading = false }) => ({
+  id: crypto.randomUUID(),
+  title,
+  url,
+  route,
+  active: true,
+  history: [url],
+  historyIndex: 0,
+  isLoading,
+});
+
 const store = create((set) => ({
   tabs: [
     {
@@ -19,9 +32,7 @@ const store = create((set) => ({
   activeFrameRef: null,
   showUI: true,
   zoomLevels: {},
-  viewerCount: 0,
 
-  adjustViewerCount: (delta) => set((state) => ({ viewerCount: state.viewerCount + delta })),
   toggleUI: () => set((state) => ({ showUI: !state.showUI })),
   setZoom: (tabId, zoom, frameRef) => {
     const ifr = frameRef?.current;
@@ -62,6 +73,30 @@ const store = create((set) => ({
         },
       ],
     })),
+  openPageTab: ({ title, url, route }) =>
+    set((state) => {
+      const existing = state.tabs.find((tab) => tab.route === route);
+      if (existing) {
+        return { tabs: state.tabs.map((tab) => ({ ...tab, active: tab.id === existing.id })) };
+      }
+      if (state.tabs.length >= MAX_TABS) return state;
+      return {
+        tabs: [
+          ...state.tabs.map((tab) => ({ ...tab, active: false })),
+          createTab({ title, url, route }),
+        ],
+      };
+    }),
+  openWebTab: ({ title = 'New Tab', url }) =>
+    set((state) => {
+      if (state.tabs.length >= MAX_TABS) return state;
+      return {
+        tabs: [
+          ...state.tabs.map((tab) => ({ ...tab, active: false })),
+          createTab({ title, url, isLoading: true }),
+        ],
+      };
+    }),
   removeTab: (tabId) => set((state) => ({ tabs: state.tabs.filter(({ id }) => id != tabId) })),
   setActive: (tabId) =>
     set((state) => ({
@@ -89,16 +124,21 @@ const store = create((set) => ({
 
         if (addToHistory) {
           //FORWARD history gets removed -- & add new url
-          const newHistory = [...tab.history.slice(0, tab.historyIndex + 1), url];
+          //a page tab has no history to keep, so it starts fresh as a web tab
+          const newHistory = [
+            ...(tab.route ? [] : tab.history.slice(0, tab.historyIndex + 1)),
+            url,
+          ];
           return {
             ...tab,
             url,
+            route: undefined,
             history: newHistory,
             historyIndex: newHistory.length - 1,
             isLoading: url !== 'tabs://new',
           };
         }
-        return { ...tab, url, isLoading: url !== 'tabs://new' };
+        return { ...tab, url, route: undefined, isLoading: url !== 'tabs://new' };
       }),
     })),
   updateTitle: (tabId, title) =>
@@ -170,23 +210,6 @@ const store = create((set) => ({
       },
     })),
   updateActiveFrameRef: (ref) => set({ activeFrameRef: ref }),
-  clearStore: ({ showTb }) =>
-    set(() => ({
-      tabs: [
-        {
-          title: 'New Tab',
-          id: crypto.randomUUID(),
-          url: 'tabs://new',
-          active: true,
-          history: ['tabs://new'],
-          historyIndex: 0,
-          isLoading: false,
-        },
-      ],
-      frameRefs: null,
-      showTabs: showTb,
-      iframeUrls: {},
-    })),
 }));
 
 export default store;

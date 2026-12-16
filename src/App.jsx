@@ -1,6 +1,5 @@
 import Routing from './Routing';
 import ReactGA from 'react-ga4';
-import Search from './pages/Search';
 import lazyLoad from './lazyWrapper';
 import NotFound from './pages/NotFound';
 import { useEffect, useMemo, memo, useState } from 'react';
@@ -86,7 +85,7 @@ const ThemedApp = memo(() => {
       { path: '/materials', element: <Apps /> },
       { path: '/docs', element: <Apps2 /> },
       { path: '/docs/r', element: <Player /> },
-      { path: '/search', element: <Search />},
+      { path: '/search', element: null },
       { path: '/settings', element: <Settings /> },
       { path: '/portal/k12/*', element: <NotFound /> },
       { path: '/ham/*', element: <NotFound /> },
