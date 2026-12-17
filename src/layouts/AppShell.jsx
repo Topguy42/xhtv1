@@ -7,6 +7,7 @@ import SideNav from '/src/components/loader/SideNav';
 import Menu from '/src/components/loader/Menu';
 import Viewer from '/src/components/loader/Viewer';
 import NewTabBackground from '/src/components/loader/NewTabBackground';
+import TabBlackout from '/src/components/loader/TabBlackout';
 import Fallback from '../fallback';
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { useOptions } from '/src/utils/optionsContext';
@@ -42,6 +43,7 @@ export default function AppShell({ views }) {
 
   return (
     <div className="flex w-full h-screen">
+      <TabBlackout />
       <aside
         className={clsx(
           'relative shrink-0 flex-col border-r border-white/8 transition-[width] duration-200',

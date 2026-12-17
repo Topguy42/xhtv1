@@ -76,6 +76,14 @@ export const privacyConfig = ({ options, updateOption, openPanic }) => {
     disabled: !options.tabName || options.tabName == meta[0].value.tabName,
   };
 
+  config[5] = {
+    name: 'Blackout on Tab Switch',
+    desc: 'Cover the site with a black page whenever you switch tabs or leave the tab, and remove it when you return.',
+    value: options.tabBlackout ?? true,
+    type: 'switch',
+    action: (b) => setTimeout(() => updateOption({ tabBlackout: b }), 100),
+  };
+
   config[6] = {
     name: 'Panic Key',
     desc: 'Enable or disable the panic key option.',
