@@ -9,6 +9,13 @@ import theme from '../styles/theming.module.css';
 import clsx from 'clsx';
 
 const FAV_KEY = 'hxt-favorites';
+const SORT_KEY = 'hxt-games-sort';
+
+const sortGames = (list, mode) => {
+  if (mode === 'default') return list;
+  const dir = mode === 'za' ? -1 : 1;
+  return [...list].sort((a, b) => dir * a.appName.localeCompare(b.appName, undefined, { sensitivity: 'base' }));
+};
 
 const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemStyles, isFav, onToggleFav }) => {
   const [loaded, setLoaded] = useState(false);
@@ -140,6 +147,20 @@ const Games = memo(() => {
     }
   });
   const favSet = useMemo(() => new Set(favs), [favs]);
+  const [sort, setSort] = useState(() => {
+    try {
+      const saved = localStorage.getItem(SORT_KEY);
+      return ['az', 'za'].includes(saved) ? saved : 'default';
+    } catch {
+      return 'default';
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SORT_KEY, sort);
+    } catch {}
+  }, [sort]);
 
   useEffect(() => {
     try {
@@ -168,8 +189,13 @@ const Games = memo(() => {
     Object.values(data).forEach((cats) => {
       games.push(...cats);
     });
-    return games;
-  }, [data]);
+    return sortGames(games, sort);
+  }, [data, sort]);
+
+  const sortedData = useMemo(
+    () => Object.fromEntries(Object.entries(data).map(([cat, games]) => [cat, sortGames(games, sort)])),
+    [data, sort],
+  );
 
   const filtered = useMemo(() => {
     let toFilter = all;
@@ -290,9 +316,8 @@ const Games = memo(() => {
         </div>
       )}
 
-      {!showDl && !showFav && (dlCount > 0 || favCount > 0) && (
-        <div className="w-full max-w-7xl mx-auto px-9 flex justify-end gap-2 pb-1">
-          {dlCount > 0 && (
+      <div className="w-full max-w-7xl mx-auto px-9 flex justify-end items-center gap-2 pb-1">
+          {!showDl && !showFav && dlCount > 0 && (
             <button
               onClick={handleViewDl}
               className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 active:scale-[0.97] transition-colors whitespace-nowrap"
@@ -300,7 +325,7 @@ const Games = memo(() => {
               View Downloaded Games ({dlCount})
             </button>
           )}
-          {favCount > 0 && (
+          {!showDl && !showFav && favCount > 0 && (
             <button
               onClick={handleViewFav}
               className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 active:scale-[0.97] transition-colors whitespace-nowrap"
@@ -308,8 +333,17 @@ const Games = memo(() => {
               View Favorites ({favCount})
             </button>
           )}
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            aria-label="Sort games"
+            className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 bg-transparent outline-none [&>option]:bg-[#111]"
+          >
+            <option value="default">Default order</option>
+            <option value="az">Name A–Z</option>
+            <option value="za">Name Z–A</option>
+          </select>
         </div>
-      )}
 
       {q || showDl || showFav ? (
         <>
@@ -348,7 +382,7 @@ const Games = memo(() => {
         </>
       ) : (
         <div className="space-y-2">
-          {Object.entries(data).map(([cat, games]) => (
+          {Object.entries(sortedData).map(([cat, games]) => (
             <CategoryRow
               key={cat}
               category={cat}

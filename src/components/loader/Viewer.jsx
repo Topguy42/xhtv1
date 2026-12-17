@@ -174,6 +174,7 @@ const Viewer = ({ conf = {} }) => {
             <iframe
               ref={(el) => (frameRefs.current[id] = el)}
               src={url}
+              allowFullScreen
               style={{ display: 'block', width: '100%', height: '100%' }}
               className="absolute inset-0 w-full h-full transition-opacity duration-200"
             />

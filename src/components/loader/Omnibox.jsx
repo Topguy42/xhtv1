@@ -9,6 +9,7 @@ import {
   Lock,
   PanelLeftClose,
   PanelLeftOpen,
+  Maximize,
 } from 'lucide-react';
 import clsx from 'clsx';
 import { useState, useEffect, useMemo } from 'react';
@@ -47,6 +48,7 @@ const Omnibox = ({ inputRef, condensed = false, onToggleCondensed }) => {
   const { state, pathname } = useLocation();
   const navigate = useNavigate();
   const { iframeUrls } = loaderStore();
+  const frameRefs = loaderStore((state) => state.frameRefs);
 
   const isProcied = (url) => url?.includes('portal/k12/') || url?.includes('ham/');
   const isNewTab = (url) => !url || url === 'tabs://new' || url.endsWith('/new');
@@ -128,6 +130,13 @@ const Omnibox = ({ inputRef, condensed = false, onToggleCondensed }) => {
         <Action Icon={ArrowRight} size="16" title="Forward" action={() => activeTab && goForward(activeTab.id)} />
         <Action Icon={RotateCw} size="15" title="Reload" action={() => activeTab && refreshTab(activeTab.id)} />
         <div className={clsx('flex items-center gap-0.5', condensed ? 'flex-col' : 'ml-auto')}>
+          <Action
+            Icon={Maximize}
+            size="15"
+            title="Fullscreen"
+            disabled={!activeTab || isNewTab(activeTab.url) || !!activeTab.route}
+            action={() => frameRefs?.current?.[activeTab.id]?.requestFullscreen()}
+          />
           <Action
             Icon={SquareArrowOutUpRight}
             size="15"
