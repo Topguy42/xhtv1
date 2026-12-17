@@ -1,5 +1,4 @@
 import { useRef, useState, useCallback } from 'react';
-import Search from '/src/pages/Search';
 import {
   Maximize2,
   SquareArrowOutUpRight,
@@ -10,7 +9,6 @@ import {
   Bug,
 } from 'lucide-react';
 import { useLocalGmLoader } from '/src/utils/hooks/player/useLocalGmLoader';
-import { useNavigate } from 'react-router-dom';
 import Control from './Controls';
 import InfoCard from './InfoCard';
 import Tooltip from '/src/components/Tooltip';
@@ -19,9 +17,8 @@ import clsx from 'clsx';
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 
 const Loader = ({ theme, app }) => {
-  const nav = useNavigate();
   const gmRef = useRef(null);
-  const [zoom, setZoom] = useState(1);
+  const [, setZoom] = useState(1);
   const { gmUrl, loading, downloading } = useLocalGmLoader(app);
   const isLocal = app?.local;
   const activeFrameRef = loaderStore((state) => state.activeFrameRef);
@@ -37,11 +34,7 @@ const Loader = ({ theme, app }) => {
   }, [activeFrameRef]);
 
   const external = useCallback(() => {
-    nav('/search', {
-      state: {
-        url: app?.url,
-      },
-    });
+    loaderStore.getState().requestWeb({ url: app?.url });
   }, [app?.url]);
 
   const handleZoom = useCallback((direction) => {
@@ -57,7 +50,7 @@ const Loader = ({ theme, app }) => {
       className={clsx(
         'flex flex-col h-[calc(100vh-38px)] w-full rounded-xl',
         theming.appItemColor,
-        theming[`theme-${theme || 'default'}`],
+        theming[`theme-${theme || 'hxt'}`],
       )}
     >
       <div className="p-2 pl-1 border-b flex gap-2 items-center">
@@ -88,10 +81,10 @@ const Loader = ({ theme, app }) => {
           ref={gmRef}
           onContextMenu={(e) => e.preventDefault()}
           className="w-full flex-grow"
-          sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-modals allow-pointer-lock"
+          sandbox="allow-same-origin allow-scripts allow-forms allow-modals allow-pointer-lock"
         />
       ) : (
-        <Search config={{ url: app?.url, ui: false, zoom: zoom, alerts: false }} />
+        <iframe src={app?.url} ref={gmRef} className="w-full flex-grow" />
       )}
 
       <div className="p-2.5 flex gap-2 border-t">

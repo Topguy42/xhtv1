@@ -153,8 +153,8 @@ const Viewer = ({ conf = {} }) => {
 
   return (
     <div className="relative w-full h-full">
-      {tabs.map(({ id, url, active }) => {
-        if (url === 'tabs://new') return null;
+      {tabs.map(({ id, url, active, route }) => {
+        if (url === 'tabs://new' || route) return null;
         return (
           <div
             key={id}
@@ -166,7 +166,7 @@ const Viewer = ({ conf = {} }) => {
             {active && (
               <div
                 className="absolute inset-0 w-full h-full flex items-center justify-center -z-20"
-                style={{ backgroundColor: options.tabBarColor || '#070e15' }}
+                style={{ backgroundColor: options.tabBarColor || '#080808' }}
               >
                 <Loader size={32} className="animate-spin" />
               </div>
@@ -174,6 +174,7 @@ const Viewer = ({ conf = {} }) => {
             <iframe
               ref={(el) => (frameRefs.current[id] = el)}
               src={url}
+              allowFullScreen
               style={{ display: 'block', width: '100%', height: '100%' }}
               className="absolute inset-0 w-full h-full transition-opacity duration-200"
             />

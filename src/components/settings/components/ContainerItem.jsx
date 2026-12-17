@@ -4,7 +4,6 @@ import Input from './Input';
 import Button from './Button';
 import clsx from 'clsx';
 import { useOptions } from '/src/utils/optionsContext';
-import usePopunderStore from '/src/utils/hooks/popunder/usePopunderStore';
 
 const SettingsContainerItem = ({
   config,
@@ -14,24 +13,12 @@ const SettingsContainerItem = ({
   validate,
   children,
   value,
-  inputValidation,
   inputMaxW,
   disabled = false,
   isLast = false,
   isFirst = false,
 }) => {
   const { options } = useOptions();
-  const adKeyPassed = usePopunderStore((state) => state.adKeyPassed);
-  const adKeyValue = options.adKeyInput || options.adKey || '';
-
-  const inputStatus =
-    inputValidation === 'adKey'
-      ? adKeyValue
-        ? adKeyPassed
-          ? 'valid'
-          : 'invalid'
-        : 'idle'
-      : undefined;
 
   return (
     <div
@@ -42,7 +29,7 @@ const SettingsContainerItem = ({
         isLast && 'rounded-b-xl',
         disabled && 'opacity-50 pointer-events-none',
       )}
-      style={{ backgroundColor: options.settingsContainerColor || '#18283e' }}
+      style={{ backgroundColor: options.settingsContainerColor || '#0c0c0c' }}
     >
       <div className="flex-1 min-w-0 overflow-hidden">
         <p className="text-[0.9375rem] font-medium mb-0.5 truncate">{name}</p>
@@ -56,7 +43,7 @@ const SettingsContainerItem = ({
           )}
           {type === 'switch' && <Switch action={action} value={value} />}
           {type === 'input' && (
-            <Input onChange={action} defValue={value} status={inputStatus} maxW={inputMaxW} />
+            <Input onChange={action} defValue={value} maxW={inputMaxW} />
           )}
           {type === 'button' && <Button action={action} value={value} />}
         </div>

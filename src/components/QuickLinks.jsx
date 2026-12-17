@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useNavigate } from 'react-router-dom';
+import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { useOptions } from '/src/utils/optionsContext';
 import { Plus, Bolt, Globe, Pencil, Trash2, CircleX } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
@@ -8,7 +8,6 @@ import EditLinkDialog from './EditQuickLink';
 
 const QuickLinks = ({ cls, nav = true, navigating }) => {
   const { options, updateOption } = useOptions();
-  const navigate = useNavigate();
   const [fallback, setFallback] = useState({});
   const [menuOpen, setMenuOpen] = useState(null);
   const [dialog, setDialog] = useState({ add: false, edit: false, index: null });
@@ -32,11 +31,7 @@ const QuickLinks = ({ cls, nav = true, navigating }) => {
 
   const go = (url) => {
     if (nav) {
-      navigate("/search", {
-        state: {
-          url: url,
-        }
-      });
+      loaderStore.getState().requestWeb({ url });
     } else {
       const processedUrl = navigating.process(url);
       if (processedUrl) {
@@ -65,15 +60,21 @@ const QuickLinks = ({ cls, nav = true, navigating }) => {
     setFallback({});
   }, [quickLinks]);
 
-  const linkItem = clsx(
-    'flex flex-col items-center justify-center relative group w-20 h-[5.5rem] rounded-md border-transparent cursor-pointer duration-200 ease-in-out',
-    options.type === 'dark' ? 'border hover:border-[#ffffff1c]' : 'border-2 hover:border-[#4f4f4f1c]',
-    'hover:backdrop-blur'
-  );
-  const linkLogo = 'w-[2.5rem] h-[2.5rem] flex items-center justify-center rounded-full bg-[#6d6d6d73]';
+  const linkItem =
+    'flex flex-col items-center justify-center relative group w-[5.5rem] h-[5.5rem] rounded-xl cursor-pointer duration-150 hover:bg-white/5 active:scale-[0.97]';
+  const newItem = `${linkItem} border border-white/10 hover:border-white/25`;
+  const linkLogo =
+    'w-10 h-10 flex items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] group-hover:border-white/25 group-hover:scale-105 duration-150';
 
   return (
-    <div className={clsx('flex flex-wrap justify-center gap-4', cls || 'w-full max-w-[40rem] mx-auto mt-[16rem]')}>
+    <div
+      className={clsx(
+        'w-full max-w-[36rem] rounded-2xl border border-white/10 p-4',
+        cls,
+      )}
+    >
+    <div className="text-[0.7rem] uppercase tracking-[0.12em] mb-3 px-1 opacity-60">Quick links</div>
+    <div className="flex flex-wrap gap-1">
       {quickLinks.map((link, i) => (
         <div key={i} className={linkItem} onClick={() => go(link.link)}>
           <div
@@ -124,19 +125,20 @@ const QuickLinks = ({ cls, nav = true, navigating }) => {
               />
             )}
           </div>
-          <div className="mt-3 text-sm font-medium text-center w-full px-1 overflow-hidden whitespace-nowrap text-ellipsis">
+          <div className="mt-2 text-xs font-medium text-center w-full px-1 overflow-hidden whitespace-nowrap text-ellipsis">
             {link.name}
           </div>
         </div>
       ))}
 
-      <div className={linkItem} onClick={() => setDialog({ add: true, edit: false, index: null })}>
+      <div className={newItem} onClick={() => setDialog({ add: true, edit: false, index: null })}>
         <div className={linkLogo}>
           <Plus className="w-7 h-7" />
         </div>
-        <div className="mt-3 text-sm font-medium text-center">New</div>
+        <div className="mt-2 text-xs font-medium text-center">New</div>
       </div>
 
+    </div>
       <LinkDialog state={dialog.add} set={(v) => setDialog({ ...dialog, add: v })} update={(form) => setQuickLinks([...quickLinks, form])} />
       <EditLinkDialog
         state={dialog.edit}

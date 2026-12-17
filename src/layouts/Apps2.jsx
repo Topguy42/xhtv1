@@ -1,28 +1,48 @@
 import Nav from '../layouts/Nav';
 import { useState, useMemo, useEffect, useCallback, memo, useRef } from 'react';
-import { Search, LayoutGrid, ChevronLeft, ChevronRight, Play } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import { Search, LayoutGrid, Play, Star } from 'lucide-react';
+import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { useOptions } from '/src/utils/optionsContext';
 import Pagination from '../components/Pagination';
 import styles from '../styles/apps.module.css';
 import theme from '../styles/theming.module.css';
 import clsx from 'clsx';
 
-const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemStyles }) => {
+const FAV_KEY = 'hxt-favorites';
+const SORT_KEY = 'hxt-games-sort';
+
+const sortGames = (list, mode) => {
+  if (mode === 'default') return list;
+  const dir = mode === 'za' ? -1 : 1;
+  return [...list].sort((a, b) => dir * a.appName.localeCompare(b.appName, undefined, { sensitivity: 'base' }));
+};
+
+const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemStyles, isFav, onToggleFav }) => {
   const [loaded, setLoaded] = useState(false);
   
   return (
     <div
       key={app.appName}
       className={clsx(
-        'flex-shrink-0',
+        'flex-shrink-0 relative',
         itemStyles.app,
         itemTheme.appItemColor,
-        itemTheme[`theme-${itemTheme.current || 'default'}`],
+        itemTheme[`theme-${itemTheme.current || 'hxt'}`],
         app.disabled ? 'disabled cursor-not-allowed' : 'cursor-pointer',
       )}
       onClick={!app.disabled ? () => onClick(app) : undefined}
     >
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleFav(app.appName);
+        }}
+        aria-label={isFav ? 'Remove from favorites' : 'Add to favorites'}
+        className="absolute top-2 right-2 z-10 p-1.5 rounded-lg bg-[#ffffff15] hover:bg-[#ffffff25] transition-colors cursor-pointer"
+      >
+        <Star size={14} className={isFav ? 'fill-current' : undefined} />
+      </button>
       <div className="w-20 h-20 rounded-[12px] mb-4 overflow-hidden relative">
         {!loaded && !fallbackMap[app.appName] && (
           <div className="absolute inset-0 bg-gray-700 animate-pulse" />
@@ -49,53 +69,38 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
   );
 });
 
-const CategoryRow = memo(({ category, games, onClick, onViewMore, fallback, onImgError, theme, styles }) => {
-  const ref = useRef(null);
+const CategoryRow = memo(({ category, games, limit, onClick, fallback, onImgError, theme, styles, onPlayRandom, favSet, onToggleFav }) => {
+  const [count, setCount] = useState(limit);
+  const sentinel = useRef(null);
 
-  const scroll = (dir) => {
-    if (ref.current) {
-      ref.current.scrollBy({
-        left: dir === 'left' ? -400 : 400,
-        behavior: 'smooth'
-      });
-    }
-  };
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) setCount((c) => Math.min(c + limit, games.length));
+      },
+      { rootMargin: '600px' },
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [limit, games.length, count]);
 
   return (
     <div className="mb-3 max-w-7xl mx-auto px-9">
       <div className="flex items-center justify-between mb-1">
-        <div className="flex items-center gap-3">
-          <h2 className="text-2xl font-bold">{category}</h2>
+        <h2 className="text-lg font-semibold tracking-tight">{category}</h2>
+        {onPlayRandom && (
           <button
-            onClick={() => onViewMore(category)}
-            className="text-xs px-3 py-1 rounded-full bg-[#ffffff10] hover:bg-[#ffffff18] transition-colors"
+            onClick={onPlayRandom}
+            className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 active:scale-[0.97] transition-colors whitespace-nowrap"
           >
-            View more
+            Play random
           </button>
-        </div>
-        <div className="flex gap-2">
-          <button
-            onClick={() => scroll('left')}
-            className="p-2 rounded-full bg-[#ffffff10] hover:bg-[#ffffff18] transition-colors"
-            aria-label="Scroll left"
-          >
-            <ChevronLeft size={20} />
-          </button>
-          <button
-            onClick={() => scroll('right')}
-            className="p-2 rounded-full bg-[#ffffff10] hover:bg-[#ffffff18] transition-colors"
-            aria-label="Scroll right"
-          >
-            <ChevronRight size={20} />
-          </button>
-        </div>
+        )}
       </div>
-      <div
-        ref={ref}
-        className="flex gap-1 overflow-x-auto pb-2 -ml-3 scrollbar-hide"
-        style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-      >
-        {games.map((game) => (
+      <div className="flex flex-wrap justify-center pb-2">
+        {games.slice(0, count).map((game) => (
           <AppCard
             key={game.appName}
             app={game}
@@ -104,15 +109,17 @@ const CategoryRow = memo(({ category, games, onClick, onViewMore, fallback, onIm
             onImgError={onImgError}
             itemTheme={theme}
             itemStyles={styles}
+            isFav={favSet.has(game.appName)}
+            onToggleFav={onToggleFav}
           />
         ))}
       </div>
+      {count < games.length && <div ref={sentinel} className="h-px" />}
     </div>
   );
 });
 
 const Games = memo(() => {
-  const nav = useNavigate();
   const { options } = useOptions();
 
   const [data, setData] = useState({});
@@ -126,11 +133,43 @@ const Games = memo(() => {
 
   const [q, setQ] = useState('');
   const [page, setPage] = useState(1);
-  const [category, setCategory] = useState(null);
   const [fallback, setFallback] = useState({});
   const [dlCount, setDlCount] = useState(0);
   const [showDl, setShowDl] = useState(false);
   const [dlGames, setDlGames] = useState([]);
+  const [showFav, setShowFav] = useState(false);
+  const [favs, setFavs] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem(FAV_KEY)) || [];
+    } catch {
+      return [];
+    }
+  });
+  const favSet = useMemo(() => new Set(favs), [favs]);
+  const [sort, setSort] = useState(() => {
+    try {
+      const saved = localStorage.getItem(SORT_KEY);
+      return ['az', 'za'].includes(saved) ? saved : 'default';
+    } catch {
+      return 'default';
+    }
+  });
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(SORT_KEY, sort);
+    } catch {}
+  }, [sort]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+    } catch {}
+  }, [favs]);
+
+  const toggleFav = useCallback((name) => {
+    setFavs((prev) => (prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]));
+  }, []);
 
   useEffect(() => {
     import('../utils/localGmLoader').then(async (m) => {
@@ -149,8 +188,13 @@ const Games = memo(() => {
     Object.values(data).forEach((cats) => {
       games.push(...cats);
     });
-    return games;
-  }, [data]);
+    return sortGames(games, sort);
+  }, [data, sort]);
+
+  const sortedData = useMemo(
+    () => Object.fromEntries(Object.entries(data).map(([cat, games]) => [cat, sortGames(games, sort)])),
+    [data, sort],
+  );
 
   const filtered = useMemo(() => {
     let toFilter = all;
@@ -162,10 +206,12 @@ const Games = memo(() => {
         const gmName = firstUrl?.split('/').pop()?.replace('.zip', '');
         return gmName && dlNames.has(gmName);
       });
-    } else if (category) {
-      toFilter = data[category] || [];
     }
     
+    if (showFav) {
+      toFilter = all.filter((game) => favSet.has(game.appName));
+    }
+
     if (q) {
       const fq = q.toLowerCase().trim().replace(/\s/g, '');
       toFilter = toFilter.filter((game) => {
@@ -177,7 +223,9 @@ const Games = memo(() => {
     const total = Math.ceil(toFilter.length / perPage);
     const paged = toFilter.slice((page - 1) * perPage, page * perPage);
     return { filteredGames: toFilter, paged, totalPages: total };
-  }, [all, data, category, showDl, dlGames, q, page, perPage]);
+  }, [all, showDl, showFav, favSet, dlGames, q, page, perPage]);
+
+  const favCount = useMemo(() => all.filter((game) => favSet.has(game.appName)).length, [all, favSet]);
 
   useEffect(() => {
     if (page > filtered.totalPages && filtered.totalPages > 0) setPage(1);
@@ -186,33 +234,40 @@ const Games = memo(() => {
   const navApp = useCallback(
     (app) => {
       if (!app) return;
-      nav('/docs/r/', { state: { app } });
+      if (app.local) {
+        loaderStore.getState().openPageTab({ title: app.appName, url: `hxt://${app.appName}`, route: 'player', payload: app });
+      } else {
+        loaderStore.getState().requestWeb({ url: app.url, title: app.appName, label: app.appName });
+      }
     },
-    [nav],
+    [],
   );
+
+  const playRandom = useCallback(() => {
+    navApp(all[Math.floor(Math.random() * all.length)]);
+  }, [all, navApp]);
 
   const handleSearch = useCallback((e) => {
     setQ(e.target.value);
-    setCategory(null);
-    setPage(1);
-  }, []);
-
-  const handleViewMore = useCallback((cat) => {
-    setCategory(cat);
-    setQ('');
     setPage(1);
   }, []);
 
   const handleBack = useCallback(() => {
-    setCategory(null);
     setShowDl(false);
+    setShowFav(false);
     setQ('');
     setPage(1);
   }, []);
 
   const handleViewDl = useCallback(() => {
     setShowDl(true);
-    setCategory(null);
+    setQ('');
+    setPage(1);
+  }, []);
+
+  const handleViewFav = useCallback(() => {
+    setShowFav(true);
+    setShowDl(false);
     setQ('');
     setPage(1);
   }, []);
@@ -223,7 +278,7 @@ const Games = memo(() => {
   );
 
   const searchCls = useMemo(
-    () => clsx(theme.appsSearchColor, theme[`theme-${options.theme || 'default'}`]),
+    () => clsx(theme.appsSearchColor, theme[`theme-${options.theme || 'hxt'}`]),
     [options.theme],
   );
 
@@ -232,7 +287,7 @@ const Games = memo(() => {
   return (
     <div className={`${styles.appContainer} w-full mx-auto`}>
       <div className="w-full px-4 py-4 flex justify-center mt-3 relative">
-        {(category || showDl) && (
+        {(showDl || showFav) && (
           <button
             onClick={handleBack}
             className="absolute cursor-pointer left-10 text-sm hover:opacity-80 transition-opacity whitespace-nowrap"
@@ -242,7 +297,7 @@ const Games = memo(() => {
         )}
         <div
           className={clsx(
-            'relative flex items-center gap-2.5 rounded-[10px] px-3 w-[600px] h-11',
+            'relative flex items-center gap-2.5 rounded-lg px-3 w-full max-w-[600px] h-10',
             searchCls,
           )}
         >
@@ -263,18 +318,36 @@ const Games = memo(() => {
         </div>
       )}
 
-      {!category && !showDl && dlCount > 0 && (
-        <div className="w-full flex justify-center pb-1">
-          <button
-            onClick={handleViewDl}
-            className="cursor-pointer text-xs hover:opacity-80 transition-opacity whitespace-nowrap"
+      <div className="w-full max-w-7xl mx-auto px-9 flex justify-end items-center gap-2 pb-1">
+          {!showDl && !showFav && dlCount > 0 && (
+            <button
+              onClick={handleViewDl}
+              className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 active:scale-[0.97] transition-colors whitespace-nowrap"
+            >
+              View Downloaded Games ({dlCount})
+            </button>
+          )}
+          {!showDl && !showFav && favCount > 0 && (
+            <button
+              onClick={handleViewFav}
+              className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 hover:bg-white/5 active:scale-[0.97] transition-colors whitespace-nowrap"
+            >
+              View Favorites ({favCount})
+            </button>
+          )}
+          <select
+            value={sort}
+            onChange={(e) => setSort(e.target.value)}
+            aria-label="Sort games"
+            className="cursor-pointer text-xs px-3 py-1.5 rounded-lg border border-white/10 bg-transparent outline-none [&>option]:bg-[#111]"
           >
-            View Downloaded Games ({dlCount})
-          </button>
+            <option value="default">Default order</option>
+            <option value="az">Name A–Z</option>
+            <option value="za">Name Z–A</option>
+          </select>
         </div>
-      )}
 
-      {q || category || showDl ? (
+      {q || showDl || showFav ? (
         <>
           <div className="flex flex-wrap justify-center pb-2">
             {filtered.paged.map((game) => (
@@ -284,11 +357,19 @@ const Games = memo(() => {
                 onClick={navApp}
                 fallbackMap={fallback}
                 onImgError={handleImgError}
-                itemTheme={{ ...theme, current: options.theme || 'default' }}
+                itemTheme={{ ...theme, current: options.theme || 'hxt' }}
                 itemStyles={styles}
+                isFav={favSet.has(game.appName)}
+                onToggleFav={toggleFav}
               />
             ))}
           </div>
+
+          {showFav && !q && filtered.filteredGames.length === 0 && (
+            <div className="text-center text-xs opacity-60 pb-7">
+              No favorite games yet. Click the star on a game to save it here.
+            </div>
+          )}
 
           {filtered.filteredGames.length > perPage && (
             <div className="flex flex-col items-center pb-7">
@@ -303,17 +384,20 @@ const Games = memo(() => {
         </>
       ) : (
         <div className="space-y-2">
-          {Object.entries(data).map(([cat, games]) => (
+          {Object.entries(sortedData).map(([cat, games]) => (
             <CategoryRow
               key={cat}
               category={cat}
               games={games}
+              limit={perPage}
               onClick={navApp}
-              onViewMore={handleViewMore}
               fallback={fallback}
               onImgError={handleImgError}
-              theme={{ ...theme, current: options.theme || 'default' }}
+              theme={{ ...theme, current: options.theme || 'hxt' }}
               styles={styles}
+              onPlayRandom={cat === 'All Games' ? playRandom : undefined}
+              favSet={favSet}
+              onToggleFav={toggleFav}
             />
           ))}
         </div>
@@ -335,7 +419,7 @@ const GamesLayout = () => {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
-      <Nav />
+      <Nav showLinks={false} />
       <div className={clsx('flex-1 overflow-y-auto', scrollCls)}>
         <Games />
       </div>

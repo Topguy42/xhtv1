@@ -1,7 +1,7 @@
 import Nav from '../layouts/Nav';
 import { useState, useMemo, useRef, useEffect, useCallback, memo } from 'react';
 import { Search, ChevronDown, LayoutGrid } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { useOptions } from '/src/utils/optionsContext';
 import Pagination from '../components/Pagination';
 import styles from '../styles/apps.module.css';
@@ -23,7 +23,7 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
       className={clsx(
         itemStyles.app,
         itemTheme.appItemColor,
-        itemTheme[`theme-${itemTheme.current || 'default'}`],
+        itemTheme[`theme-${itemTheme.current || 'hxt'}`],
         app.disabled ? 'disabled cursor-not-allowed' : 'cursor-pointer',
       )}
       onClick={!app.disabled ? () => onClick(app) : undefined}
@@ -52,7 +52,6 @@ const AppCard = memo(({ app, onClick, fallbackMap, onImgError, itemTheme, itemSt
 });
 
 const Apps = memo(() => {
-  const nav = useNavigate();
   const { options } = useOptions();
 
   const [appsList, setAppsList] = useState([]);
@@ -115,13 +114,13 @@ const Apps = memo(() => {
   const navApp = useCallback(
     (app) => {
       if (!app) return;
-      nav("/search", {
-        state: {
-          url: app.url,
-        }
-      });
+      if (app.local) {
+        loaderStore.getState().openPageTab({ title: app.appName, url: `hxt://${app.appName}`, route: 'player', payload: app });
+      } else {
+        loaderStore.getState().requestWeb({ url: app.url, title: app.appName });
+      }
     },
-    [nav],
+    [],
   );
 
   const handleSearch = useCallback((e) => {
@@ -135,7 +134,7 @@ const Apps = memo(() => {
   );
 
   const searchBarCls = useMemo(
-    () => clsx(theme.appsSearchColor, theme[`theme-${options.theme || 'default'}`]),
+    () => clsx(theme.appsSearchColor, theme[`theme-${options.theme || 'hxt'}`]),
     [options.theme],
   );
 
@@ -169,7 +168,7 @@ const Apps = memo(() => {
             onClick={navApp}
             fallbackMap={fallback}
             onImgError={handleImgError}
-            itemTheme={{ ...theme, current: options.theme || 'default' }}
+            itemTheme={{ ...theme, current: options.theme || 'hxt' }}
             itemStyles={styles}
           />
         ))}
@@ -202,7 +201,7 @@ const AppLayout = () => {
 
   return (
     <div className="flex flex-col h-screen overflow-hidden">
-      <Nav />
+      <Nav showLinks={false} />
       <div className={clsx('flex-1 overflow-y-auto', scrollCls)}>
         <Apps />
       </div>

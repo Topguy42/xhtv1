@@ -11,7 +11,7 @@ const InfoCard = ({ app, theme }) => {
       className={clsx(
         'flex w-full items-center rounded-xl overflow-hidden',
         shrinkHeader ? 'h-8 px-2' : 'h-13 p-2.5 py-7',
-        theming[`theme-${theme || 'default'}`],
+        theming[`theme-${theme || 'hxt'}`],
       )}
     >
       <img 

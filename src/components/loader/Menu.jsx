@@ -1,6 +1,5 @@
 import clsx from 'clsx';
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useOptions } from '/src/utils/optionsContext';
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import Zoom from './menu/Zoom';
@@ -49,7 +48,6 @@ export default function Menu() {
     toggleUI,
   } = loaderStore();
   const { options } = useOptions();
-  const nav = useNavigate();
   const [showBookmarks, setShowBm] = useState(false);
 
   const newTab = useCallback(() => {
@@ -104,7 +102,7 @@ export default function Menu() {
       disabled: !activeFrameRef?.current,
       divider: true,
     },
-    { name: 'Return Home', fn: () => nav('/') },
+    { name: 'Return Home', fn: () => loaderStore.getState().goHome() },
   ];
 
   useEffect(() => {
@@ -118,6 +116,9 @@ export default function Menu() {
     };
 
     const handleKey = (e) => {
+      const typing =
+        e.target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName);
+      if (typing && !e.altKey) return;
       const key = `${e.altKey ? 'alt+' : ''}${e.shiftKey ? 'shift+' : ''}${e.key}`;
       const action = shortcuts[key];
 
@@ -132,9 +133,8 @@ export default function Menu() {
   }, [newTab, clearTabs, fs, activeFrameRef, toggleUI, togEruda]);
 
   const cnt = clsx(
-    'absolute right-2 w-56 rounded-lg shadow-lg overflow-hidden text-sm z-50',
-    'border transition-all duration-200 origin-top-right',
-    showTabs ? 'mt-21' : 'mt-11',
+    'absolute left-2.5 top-12 w-56 rounded-xl shadow-2xl overflow-hidden text-sm z-50',
+    'border border-white/10 transition-all duration-200 origin-top-left',
     showMenu
       ? 'scale-100 opacity-100 pointer-events-auto'
       : 'scale-95 opacity-0 pointer-events-none',

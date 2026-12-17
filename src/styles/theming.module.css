@@ -19,6 +19,23 @@
   transition: color 100ms ease-in-out;
 }
 
+.theme-hxt {
+  --nav-bg: #000000cc;
+  --nav-border: #1c1c1c;
+  --search-border: #262626;
+  --search-bg: #0d0d0d;
+  --search-ph: #8a8a8a;
+  --search-color: #fafafa;
+  --settings-panel: #0a0a0a;
+  --settings-border: #1f1f1f;
+  --apps-bg: #0d0d0d;
+  --apps-border: #232323;
+  --apps-text: #fafafa;
+  --apps-ph: #8a8a8a;
+  --item-bg: #0d0d0d;
+  --item-border: #232323;
+}
+
 .theme-default {
   --nav-bg: #0a141bb7;
   --nav-border: #17253ac5;

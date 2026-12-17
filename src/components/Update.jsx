@@ -25,8 +25,8 @@ const UpdateDialog = () => {
           style={{ backgroundColor: options.quickModalBgColor || '#252f3e' }}
         >
           <DialogTitle className="text-[1.05rem] mb-1">Important Reminder</DialogTitle>
-          <p className="text-sm" style={{ color: options.siteTextColor || '#a0b0c8' }}>
-            DogeUB has just been updated! Please ensure you are up-to-date by clearing your cache in
+          <p className="text-sm" style={{ color: options.siteTextColor || '#e5e5e5' }}>
+            hxt has just been updated! Please ensure you are up-to-date by clearing your cache in
             Settings {`>`} Advanced.
           </p>
           <div className="flex justify-end mt-4">

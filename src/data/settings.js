@@ -4,6 +4,7 @@ import {
   appsPerPageConfig,
   navScaleConfig,
   searchConfig,
+  defaultSearchEngine,
   prConfig,
   designConfig,
 } from '/src/utils/config';
@@ -75,16 +76,6 @@ export const privacyConfig = ({ options, updateOption, openPanic }) => {
     disabled: !options.tabName || options.tabName == meta[0].value.tabName,
   };
 
-  config[5] = {
-    name: 'Open about:blank on startup',
-    desc: 'When enabled, the about:blank tab opens automatically when you visit.',
-    value:
-      options.aboutBlankAutoOpen === true ||
-      (options.aboutBlank && options.aboutBlankAutoOpen !== false),
-    type: 'switch',
-    action: (b) => setTimeout(() => updateOption({ aboutBlankAutoOpen: b }), 100),
-  };
-
   config[6] = {
     name: 'Panic Key',
     desc: 'Enable or disable the panic key option.',
@@ -150,13 +141,6 @@ export const customizeConfig = ({ options, updateOption }) => ({
     type: 'switch',
     action: (b) => setTimeout(() => updateOption({ showTb: b }), 100),
   },
-  6: {
-    name: 'Donation button',
-    desc: 'Toggle whether you want the "Support us" button to show.',
-    value: options.donationBtn ?? true,
-    type: 'switch',
-    action: (b) => setTimeout(() => updateOption({ donationBtn: b }), 100),
-  },
   7: {
     name: 'Compact App Header',
     desc: 'Shrink the app/game header to a single line.',
@@ -171,7 +155,7 @@ export const browsingConfig = ({ options, updateOption }) => ({
     name: 'Search Engine',
     desc: 'Choose the default search engine used for queries.',
     config: searchConfig,
-    value: find(searchConfig, (c) => c.value?.engine === options.engine, 0),
+    value: find(searchConfig, (c) => c.value?.engine === (options.engine ?? defaultSearchEngine), 0),
     type: 'select',
     action: (a) => updateOption(a),
   },
@@ -205,18 +189,6 @@ export const advancedConfig = ({ options, updateOption }) => ({
     type: 'input',
     action: (b) => updateOption({ wServer: b || null }),
   },
-  ...(POPUNDER_ENABLED === 'true'
-    ? {
-        3: {
-          name: 'Disable Ads',
-          desc: 'Enter a key to disable all ads. Given to Premium Supporters & Beta Testers.',
-          value: options.adKeyInput || options.adKey || '',
-          type: 'input',
-          inputValidation: 'adKey',
-          action: (b) => updateOption({ adKeyInput: b?.trim() || null }),
-        },
-      }
-    : {}),
   4: {
     name: 'Export Settings',
     desc: 'Download your current settings as a JSON file.',
