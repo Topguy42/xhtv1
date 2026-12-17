@@ -1,11 +1,11 @@
-import { useLocation } from 'react-router-dom';
+import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { useOptions } from '/src/utils/optionsContext';
 import clsx from 'clsx';
 import { preload } from '/src/utils/preload';
 import { memo } from 'react';
 
 const NavItem = ({ items }) => {
-  const loc = useLocation();
+  const activeRoute = loaderStore((state) => state.tabs.find((tab) => tab.active)?.route);
   const { options } = useOptions();
   const active = options.navItemActive || '#ffffff';
   const scale = Number(options.navScale || 1);
@@ -14,7 +14,7 @@ const NavItem = ({ items }) => {
     <>
       {items.map((item) => {
         const Icon = item.type;
-        const isActive = loc.pathname === item.route;
+        const isActive = activeRoute === item.route;
 
         return (
           <span

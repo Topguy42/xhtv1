@@ -2,12 +2,13 @@ import { create } from 'zustand';
 
 const MAX_TABS = 20;
 
-const createTab = ({ title, url, route, label, isLoading = false }) => ({
+const createTab = ({ title, url, route, label, payload, isLoading = false }) => ({
   id: crypto.randomUUID(),
   title,
   url,
   route,
   label,
+  payload,
   active: true,
   history: [url],
   historyIndex: 0,
@@ -33,6 +34,7 @@ const store = create((set) => ({
   activeFrameRef: null,
   showUI: true,
   zoomLevels: {},
+  webRequest: null,
 
   toggleUI: () => set((state) => ({ showUI: !state.showUI })),
   setZoom: (tabId, zoom, frameRef) => {
@@ -74,9 +76,9 @@ const store = create((set) => ({
         },
       ],
     })),
-  openPageTab: ({ title, url, route }) =>
+  openPageTab: ({ title, url, route, payload }) =>
     set((state) => {
-      const existing = state.tabs.find((tab) => tab.route === route);
+      const existing = payload ? undefined : state.tabs.find((tab) => tab.route === route);
       if (existing) {
         return { tabs: state.tabs.map((tab) => ({ ...tab, active: tab.id === existing.id })) };
       }
@@ -84,10 +86,25 @@ const store = create((set) => ({
       return {
         tabs: [
           ...state.tabs.map((tab) => ({ ...tab, active: false })),
-          createTab({ title, url, route }),
+          createTab({ title, url, route, payload }),
         ],
       };
     }),
+  goHome: () =>
+    set((state) => {
+      const homeTab = state.tabs.find((tab) => tab.url === 'tabs://new');
+      if (homeTab) {
+        return { tabs: state.tabs.map((tab) => ({ ...tab, active: tab.id === homeTab.id })) };
+      }
+      if (state.tabs.length >= MAX_TABS) return state;
+      return {
+        tabs: [
+          ...state.tabs.map((tab) => ({ ...tab, active: false })),
+          createTab({ title: 'New Tab', url: 'tabs://new' }),
+        ],
+      };
+    }),
+  requestWeb: (request) => set({ webRequest: request }),
   openWebTab: ({ title = 'New Tab', url, label }) =>
     set((state) => {
       if (state.tabs.length >= MAX_TABS) return state;

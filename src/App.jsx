@@ -3,7 +3,7 @@ import ReactGA from 'react-ga4';
 import lazyLoad from './lazyWrapper';
 import NotFound from './pages/NotFound';
 import { useEffect, useMemo, memo, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import loaderStore from './utils/hooks/loader/useLoaderStore';
 import { OptionsProvider, useOptions } from './utils/optionsContext';
 import { initPreload } from './utils/preload';
 import { designConfig as bgDesign } from './utils/config';
@@ -11,28 +11,27 @@ import useReg from './utils/hooks/loader/useReg';
 import './index.css';
 import 'nprogress/nprogress.css';
 
-const importHome = () => import('./pages/Home');
 const importApps = () => import('./pages/Apps');
 const importGms = () => import('./pages/Apps2');
 const importSettings = () => import('./pages/Settings');
 
-const Home = lazyLoad(importHome);
 const Apps = lazyLoad(importApps);
 const Apps2 = lazyLoad(importGms);
 const Settings = lazyLoad(importSettings);
 const Player = lazyLoad(() => import('./pages/Player'));
 
-initPreload('/materials', importApps);
-initPreload('/docs', importGms);
-initPreload('/settings', importSettings);
-initPreload('/', importHome);
+const views = { apps: Apps, games: Apps2, settings: Settings, player: Player };
+
+initPreload('apps', importApps);
+initPreload('games', importGms);
+initPreload('settings', importSettings);
 
 function useTracking() {
-  const location = useLocation();
+  const page = loaderStore((state) => state.tabs.find((tab) => tab.active)?.route ?? 'web');
 
   useEffect(() => {
-    ReactGA.send({ hitType: 'pageview', page: location.pathname });
-  }, [location]);
+    ReactGA.send({ hitType: 'pageview', page: `/${page}` });
+  }, [page]);
 }
 
 const ThemedApp = memo(() => {
@@ -42,12 +41,7 @@ const ThemedApp = memo(() => {
 
   const pages = useMemo(
     () => [
-      { path: '/', element: <Home /> },
-      { path: '/materials', element: <Apps /> },
-      { path: '/docs', element: <Apps2 /> },
-      { path: '/docs/r', element: <Player /> },
-      { path: '/search', element: null },
-      { path: '/settings', element: <Settings /> },
+      { path: '/', element: null },
       { path: '/portal/k12/*', element: <NotFound /> },
       { path: '/ham/*', element: <NotFound /> },
       { path: '*', element: <NotFound /> },
@@ -74,7 +68,7 @@ const ThemedApp = memo(() => {
 
   return (
     <>
-      <Routing pages={pages} />
+      <Routing pages={pages} views={views} />
       <style>{backgroundStyle}</style>
     </>
   );

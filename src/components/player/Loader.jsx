@@ -9,7 +9,6 @@ import {
   Bug,
 } from 'lucide-react';
 import { useLocalGmLoader } from '/src/utils/hooks/player/useLocalGmLoader';
-import { useNavigate } from 'react-router-dom';
 import Control from './Controls';
 import InfoCard from './InfoCard';
 import Tooltip from '/src/components/Tooltip';
@@ -18,7 +17,6 @@ import clsx from 'clsx';
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 
 const Loader = ({ theme, app }) => {
-  const nav = useNavigate();
   const gmRef = useRef(null);
   const [, setZoom] = useState(1);
   const { gmUrl, loading, downloading } = useLocalGmLoader(app);
@@ -36,11 +34,7 @@ const Loader = ({ theme, app }) => {
   }, [activeFrameRef]);
 
   const external = useCallback(() => {
-    nav('/search', {
-      state: {
-        url: app?.url,
-      },
-    });
+    loaderStore.getState().requestWeb({ url: app?.url });
   }, [app?.url]);
 
   const handleZoom = useCallback((direction) => {

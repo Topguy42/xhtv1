@@ -1,18 +1,10 @@
 import Nav from '../layouts/Nav';
 import Breadcrumb from '../components/player/Breadcrumb';
 import Loader from '../components/player/Loader';
-import { useLocation, Navigate } from 'react-router-dom';
 import { useOptions } from '/src/utils/optionsContext';
 
-const Player = () => {
-  const location = useLocation();
-  const app = location.state?.app;
+const Player = ({ app }) => {
   const { options } = useOptions();
-
-  //handling when directly nav to /docs/r/
-  if (!app) {
-    return <Navigate to="/docs" replace />;
-  }
 
   return (
     <>

@@ -4,15 +4,13 @@ import {
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { useNavigate } from 'react-router-dom';
 import { useOptions } from '../utils/optionsContext';
 import loaderStore from '../utils/hooks/loader/useLoaderStore';
 import { process } from '../utils/hooks/loader/utils';
 
 const Bookmarks = ({ isOpen, onClose, inLoader = false }) => {
   const { options: o, updateOption } = useOptions();
-  const nav = useNavigate();
-  const { tabs, updateUrl, setLoading } = loaderStore();
+  const { tabs, updateUrl, setLoading, requestWeb } = loaderStore();
 
   const [bms, setBms] = useState([]);
   const [url, setUrl] = useState('');
@@ -221,7 +219,7 @@ const Bookmarks = ({ isOpen, onClose, inLoader = false }) => {
                         onClose();
                       }
                     } else {
-                      nav('/search', { state: { url: fixUrl(b.url) } });
+                      requestWeb({ url: fixUrl(b.url) });
                     }
                   }}
                   className={clsx(

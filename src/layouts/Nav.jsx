@@ -1,4 +1,5 @@
-import { useNavigate } from 'react-router-dom';
+import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
+import { pages } from '../components/loader/pages';
 import NavItem from '../components/NavItem';
 import { LayoutGrid, Gamepad2, Cog } from 'lucide-react';
 import { useOptions } from '/src/utils/optionsContext';
@@ -6,18 +7,19 @@ import nav from '../styles/nav.module.css';
 import theme from '../styles/theming.module.css';
 import clsx from 'clsx';
 import Logo from '../components/Logo';
-import { memo, useMemo, useCallback } from 'react';
+import { memo, useMemo } from 'react';
 
 const itemSize = 16;
 
 const navItems = [
-  { name: 'Apps', id: 'btn-a', type: LayoutGrid, route: '/materials' },
-  { name: 'Games', id: 'btn-g', type: Gamepad2, route: '/docs' },
-  { name: 'Settings', id: 'btn-s', type: Cog, route: '/settings' },
+  { name: 'Apps', id: 'btn-a', type: LayoutGrid, page: pages.apps },
+  { name: 'Games', id: 'btn-g', type: Gamepad2, page: pages.games },
+  { name: 'Settings', id: 'btn-s', type: Cog, page: pages.settings },
 ];
 
 const Nav = memo(({ showLinks = true }) => {
-  const navigate = useNavigate();
+  const openPageTab = loaderStore((state) => state.openPageTab);
+  const goHome = loaderStore((state) => state.goHome);
   const { options } = useOptions();
 
   const scale = Number(options.navScale || 1);
@@ -28,16 +30,15 @@ const Nav = memo(({ showLinks = true }) => {
     [scale],
   );
 
-  const handleLogoClick = useCallback(() => navigate('/'), [navigate]);
-
   const items = useMemo(
     () =>
-      navItems.map((item) => ({
+      navItems.map(({ page, ...item }) => ({
         ...item,
+        route: page.route,
         size: itemSize,
-        onClick: () => navigate(item.route),
+        onClick: () => openPageTab(page),
       })),
-    [navigate],
+    [openPageTab],
   );
 
   return (
@@ -50,7 +51,7 @@ const Nav = memo(({ showLinks = true }) => {
       )}
       style={{ height: `${dimensions.navHeight}px` }}
     >
-      <Logo size={Math.round(30 * scale)} action={handleLogoClick} />
+      <Logo size={Math.round(30 * scale)} action={goHome} />
       {showLinks && (
         <div className="flex items-center gap-1 ml-auto">
           <NavItem items={items} />

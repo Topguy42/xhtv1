@@ -1,5 +1,5 @@
 import { Suspense, useEffect, useRef, useState } from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 import clsx from 'clsx';
 import Omnibox from '/src/components/loader/Omnibox';
 import Tabs from '/src/components/loader/Tabs';
@@ -13,16 +13,14 @@ import { useOptions } from '/src/utils/optionsContext';
 
 const CONDENSED_KEY = 'hxt-sidebar-condensed';
 
-export default function AppShell() {
+export default function AppShell({ views }) {
   const { options } = useOptions();
-  const navigate = useNavigate();
-  const { pathname } = useLocation();
   const activeTab = loaderStore((state) => state.tabs.find((tab) => tab.active));
   const showUI = loaderStore((state) => state.showUI);
   const addressRef = useRef(null);
-  const syncedKey = useRef(`${activeTab?.id}|${activeTab?.route}`);
   const sideColor = options.barColor || '#080808';
-  const isWeb = pathname === '/search';
+  const isWeb = !activeTab?.route;
+  const View = activeTab?.route ? views[activeTab.route] : null;
   const [condensed, setCondensed] = useState(() => localStorage.getItem(CONDENSED_KEY) === '1');
 
   useEffect(() => {
@@ -41,14 +39,6 @@ export default function AppShell() {
   };
 
   const closeMenu = () => loaderStore.getState().showMenu && loaderStore.getState().toggleMenu();
-
-  useEffect(() => {
-    const key = `${activeTab?.id}|${activeTab?.route}`;
-    if (key === syncedKey.current) return;
-    syncedKey.current = key;
-    const target = activeTab?.route ?? '/search';
-    if (pathname !== target) navigate(target);
-  }, [activeTab?.id, activeTab?.route]);
 
   return (
     <div className="flex w-full h-screen">
@@ -75,12 +65,13 @@ export default function AppShell() {
             <Viewer conf={{ alerts: false }} />
           </div>
         </div>
-        {pathname !== '/' && pathname !== '/search' && (
+        {!isWeb && (
           <div className="absolute inset-0 -z-10">
             <NewTabBackground isLight={options.type === 'light'} intensity={0.45} />
           </div>
         )}
         <Suspense fallback={<Fallback />}>
+          {View && <View key={activeTab.id} app={activeTab.payload} />}
           <Outlet />
         </Suspense>
       </main>

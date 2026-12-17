@@ -1,5 +1,5 @@
 import clsx from 'clsx';
-import { useNavigate } from 'react-router-dom';
+import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { useOptions } from '/src/utils/optionsContext';
 import { Plus, Bolt, Globe, Pencil, Trash2, CircleX } from 'lucide-react';
 import { useState, useEffect, useRef } from 'react';
@@ -8,7 +8,6 @@ import EditLinkDialog from './EditQuickLink';
 
 const QuickLinks = ({ cls, nav = true, navigating }) => {
   const { options, updateOption } = useOptions();
-  const navigate = useNavigate();
   const [fallback, setFallback] = useState({});
   const [menuOpen, setMenuOpen] = useState(null);
   const [dialog, setDialog] = useState({ add: false, edit: false, index: null });
@@ -32,11 +31,7 @@ const QuickLinks = ({ cls, nav = true, navigating }) => {
 
   const go = (url) => {
     if (nav) {
-      navigate("/search", {
-        state: {
-          url: url,
-        }
-      });
+      loaderStore.getState().requestWeb({ url });
     } else {
       const processedUrl = navigating.process(url);
       if (processedUrl) {

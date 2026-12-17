@@ -1,7 +1,7 @@
 import Nav from '../layouts/Nav';
 import { useState, useMemo, useEffect, useCallback, memo, useRef } from 'react';
 import { Search, LayoutGrid, Play, Star } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
+import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { useOptions } from '/src/utils/optionsContext';
 import Pagination from '../components/Pagination';
 import styles from '../styles/apps.module.css';
@@ -120,7 +120,6 @@ const CategoryRow = memo(({ category, games, limit, onClick, fallback, onImgErro
 });
 
 const Games = memo(() => {
-  const nav = useNavigate();
   const { options } = useOptions();
 
   const [data, setData] = useState({});
@@ -235,10 +234,13 @@ const Games = memo(() => {
   const navApp = useCallback(
     (app) => {
       if (!app) return;
-      if (app.local) nav('/docs/r', { state: { app } });
-      else nav('/search', { state: { url: app.url, title: app.appName, label: app.appName } });
+      if (app.local) {
+        loaderStore.getState().openPageTab({ title: app.appName, url: `hxt://${app.appName}`, route: 'player', payload: app });
+      } else {
+        loaderStore.getState().requestWeb({ url: app.url, title: app.appName, label: app.appName });
+      }
     },
-    [nav],
+    [],
   );
 
   const playRandom = useCallback(() => {

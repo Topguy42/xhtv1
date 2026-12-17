@@ -16,7 +16,6 @@ import { useState, useEffect, useMemo } from 'react';
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { process, openEmbed } from '/src/utils/hooks/loader/utils';
 import { useOptions } from '/src/utils/optionsContext';
-import { useLocation, useNavigate } from 'react-router-dom';
 
 const Action = ({ Icon, size = 15, action = () => alert('nothing here yet'), disabled = false, title }) => {
   const { options } = useOptions();
@@ -43,10 +42,10 @@ const Action = ({ Icon, size = 15, action = () => alert('nothing here yet'), dis
 const Omnibox = ({ inputRef, condensed = false, onToggleCondensed }) => {
   const [Icon, setIcon] = useState(Info);
   const activeTab = loaderStore((state) => state.tabs.find((tab) => tab.active));
-  const { updateUrl, openWebTab, refreshTab, goBack, goForward, toggleMenu, setTabLabel } = loaderStore();
+  const { updateUrl, openWebTab, refreshTab, goBack, goForward, toggleMenu, setTabLabel, requestWeb } =
+    loaderStore();
+  const webRequest = loaderStore((state) => state.webRequest);
   const { options } = useOptions();
-  const { state, pathname } = useLocation();
-  const navigate = useNavigate();
   const { iframeUrls } = loaderStore();
   const frameRefs = loaderStore((state) => state.frameRefs);
 
@@ -93,19 +92,18 @@ const Omnibox = ({ inputRef, condensed = false, onToggleCondensed }) => {
   }, [labelText]);
 
   useEffect(() => {
-    if (state?.url) {
-      const processedUrl = process(state.url, false, options.prType || 'auto', options.engine || undefined);
-      if (processedUrl) {
-        if (activeTab?.url === 'tabs://new') {
-          updateUrl(activeTab.id, processedUrl);
-          setTabLabel(activeTab.id, state.label);
-        } else {
-          openWebTab({ title: state.title, url: processedUrl, label: state.label });
-        }
+    if (!webRequest) return;
+    const processedUrl = process(webRequest.url, false, options.prType || 'auto', options.engine || undefined);
+    if (processedUrl) {
+      if (activeTab?.url === 'tabs://new') {
+        updateUrl(activeTab.id, processedUrl);
+        setTabLabel(activeTab.id, webRequest.label);
+      } else {
+        openWebTab({ title: webRequest.title, url: processedUrl, label: webRequest.label });
       }
-      navigate(pathname, { replace: true, state: {} });
     }
-  }, [state?.url]);
+    requestWeb(null);
+  }, [webRequest]);
 
   useEffect(() => {
     if (activeTab) {

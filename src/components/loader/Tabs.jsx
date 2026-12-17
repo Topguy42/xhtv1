@@ -1,5 +1,4 @@
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
-import useTabNavigation from '/src/utils/hooks/loader/useTabNavigation';
 import { pages } from './pages';
 import { Globe, X, Plus, Loader } from 'lucide-react';
 import { useOptions } from '/src/utils/optionsContext';
@@ -9,7 +8,6 @@ const pageIcon = (route) => Object.values(pages).find((page) => page.route === r
 
 const TabBar = ({ condensed = false }) => {
   const { tabs, addTab, removeTab, setActive, setLastActive } = loaderStore();
-  const { focusTab } = useTabNavigation();
   const { options } = useOptions();
 
   const newTab = () => {
@@ -49,7 +47,7 @@ const TabBar = ({ condensed = false }) => {
           return (
             <div
               key={id}
-              onClick={() => focusTab(id)}
+              onClick={() => setActive(id)}
               title={condensed ? label : undefined}
               className={clsx(
                 'group flex items-center border cursor-pointer duration-150',

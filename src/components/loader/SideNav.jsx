@@ -1,11 +1,11 @@
 import { Search } from 'lucide-react';
 import clsx from 'clsx';
-import useTabNavigation from '/src/utils/hooks/loader/useTabNavigation';
+import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { preload } from '/src/utils/preload';
 import { pages } from './pages';
 
 const SideNav = ({ onSearch, condensed = false }) => {
-  const { openPage } = useTabNavigation();
+  const openPageTab = loaderStore((state) => state.openPageTab);
 
   const items = [
     { name: 'Search', icon: Search, action: onSearch },
@@ -24,7 +24,7 @@ const SideNav = ({ onSearch, condensed = false }) => {
           key={name}
           type="button"
           title={condensed ? name : undefined}
-          onClick={action ?? (() => openPage(page))}
+          onClick={action ?? (() => openPageTab(page))}
           onMouseEnter={() => page && preload(page.route)}
           className={clsx(
             'group flex items-center rounded-lg text-[0.8rem] hover:bg-white/5 active:scale-[0.98] duration-150',

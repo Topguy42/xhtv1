@@ -1,6 +1,6 @@
 import clsx from 'clsx';
 import { useState, useEffect, useRef, useCallback, useMemo, memo, startTransition } from 'react';
-import { useNavigate } from 'react-router-dom';
+import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { LucideSearch } from 'lucide-react';
 import { useOptions } from '../utils/optionsContext';
 import theme from '../styles/theming.module.css';
@@ -10,7 +10,6 @@ const SearchContainer = memo(function SearchContainer({ cls, nav = true, navigat
   const [results, setResults] = useState([]);
   const debounceRef = useRef(null);
   const latestQuery = useRef('');
-  const navigate = useNavigate();
   const { options } = useOptions();
 
   const fetchResults = useCallback(async (searchQuery) => {
@@ -35,11 +34,7 @@ const SearchContainer = memo(function SearchContainer({ cls, nav = true, navigat
 
   const go = (strin) => {
     if (nav) {
-      navigate("/search", {
-        state: {
-          url: strin,
-        }
-      });
+      loaderStore.getState().requestWeb({ url: strin });
     } else {
       const processedUrl = navigating.process(strin);
       if (processedUrl) {

@@ -1,6 +1,5 @@
 import clsx from 'clsx';
 import { useCallback, useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useOptions } from '/src/utils/optionsContext';
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import Zoom from './menu/Zoom';
@@ -49,7 +48,6 @@ export default function Menu() {
     toggleUI,
   } = loaderStore();
   const { options } = useOptions();
-  const nav = useNavigate();
   const [showBookmarks, setShowBm] = useState(false);
 
   const newTab = useCallback(() => {
@@ -104,7 +102,7 @@ export default function Menu() {
       disabled: !activeFrameRef?.current,
       divider: true,
     },
-    { name: 'Return Home', fn: () => nav('/') },
+    { name: 'Return Home', fn: () => loaderStore.getState().goHome() },
   ];
 
   useEffect(() => {
