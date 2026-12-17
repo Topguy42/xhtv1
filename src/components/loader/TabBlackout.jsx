@@ -13,26 +13,15 @@ export default function TabBlackout() {
       return;
     }
 
+    const cover = () => setCovered(true);
     const uncover = () => setCovered(false);
+    const onVisibility = () => (document.visibilityState === 'hidden' ? cover() : uncover());
 
-    const onBlur = () => {
-      setTimeout(() => {
-        if (document.visibilityState === 'hidden' || document.activeElement?.tagName === 'IFRAME') {
-          setCovered(true);
-        }
-      });
-    };
-
-    const onVisibility = () => {
-      if (document.visibilityState === 'hidden') setCovered(true);
-      else uncover();
-    };
-
-    window.addEventListener('blur', onBlur);
+    window.addEventListener('blur', cover);
     window.addEventListener('focus', uncover);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
-      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('blur', cover);
       window.removeEventListener('focus', uncover);
       document.removeEventListener('visibilitychange', onVisibility);
     };
@@ -40,8 +29,5 @@ export default function TabBlackout() {
 
   if (!enabled || !covered) return null;
 
-  return createPortal(
-    <div className="fixed inset-0 z-[2147483647] bg-black" />,
-    document.body,
-  );
+  return createPortal(<div className="fixed inset-0 z-[2147483647] bg-black" />, document.body);
 }
