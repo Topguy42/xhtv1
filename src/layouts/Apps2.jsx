@@ -210,7 +210,7 @@ const Games = memo(() => {
     (app) => {
       if (!app) return;
       if (app.local) nav('/docs/r', { state: { app } });
-      else nav('/search', { state: { url: app.url, title: app.appName } });
+      else nav('/search', { state: { url: app.url, title: app.appName, label: app.appName } });
     },
     [nav],
   );

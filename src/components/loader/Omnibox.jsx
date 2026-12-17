@@ -42,7 +42,7 @@ const Action = ({ Icon, size = 15, action = () => alert('nothing here yet'), dis
 const Omnibox = ({ inputRef, condensed = false, onToggleCondensed }) => {
   const [Icon, setIcon] = useState(Info);
   const activeTab = loaderStore((state) => state.tabs.find((tab) => tab.active));
-  const { updateUrl, openWebTab, refreshTab, goBack, goForward, toggleMenu } = loaderStore();
+  const { updateUrl, openWebTab, refreshTab, goBack, goForward, toggleMenu, setTabLabel } = loaderStore();
   const { options } = useOptions();
   const { state, pathname } = useLocation();
   const navigate = useNavigate();
@@ -72,6 +72,7 @@ const Omnibox = ({ inputRef, condensed = false, onToggleCondensed }) => {
   };
 
   const [input, setInput] = useState(getDisplayUrl(activeTab?.url));
+  const labelText = activeTab?.label ? `hxt://${activeTab.label}` : null;
 
   useEffect(() => {
     const url = iframeUrls[activeTab?.id];
@@ -80,10 +81,14 @@ const Omnibox = ({ inputRef, condensed = false, onToggleCondensed }) => {
     } else if (activeTab?.url === 'tabs://new') {
       setInput('');
     } else if (url && url !== 'about:blank') {
-      setInput(getDisplayUrl(url));
+      if (!labelText) setInput(getDisplayUrl(url));
       updateIcon(url);
     }
   }, [iframeUrls, activeTab?.id]);
+
+  useEffect(() => {
+    if (labelText) setInput(labelText);
+  }, [labelText]);
 
   useEffect(() => {
     if (state?.url) {
@@ -91,8 +96,9 @@ const Omnibox = ({ inputRef, condensed = false, onToggleCondensed }) => {
       if (processedUrl) {
         if (activeTab?.url === 'tabs://new') {
           updateUrl(activeTab.id, processedUrl);
+          setTabLabel(activeTab.id, state.label);
         } else {
-          openWebTab({ title: state.title, url: processedUrl });
+          openWebTab({ title: state.title, url: processedUrl, label: state.label });
         }
       }
       navigate(pathname, { replace: true, state: {} });
@@ -165,7 +171,8 @@ const Omnibox = ({ inputRef, condensed = false, onToggleCondensed }) => {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => {
               if (e.key === 'Enter' && activeTab && input.length !== 0) {
-                const processedUrl = process(input, false, options.prType || 'auto', options.engine || undefined);
+                const processedUrl =
+                  input === labelText ? null : process(input, false, options.prType || 'auto', options.engine || undefined);
                 if (processedUrl) {
                   updateUrl(activeTab.id, processedUrl);
                 }

@@ -2,11 +2,12 @@ import { create } from 'zustand';
 
 const MAX_TABS = 20;
 
-const createTab = ({ title, url, route, isLoading = false }) => ({
+const createTab = ({ title, url, route, label, isLoading = false }) => ({
   id: crypto.randomUUID(),
   title,
   url,
   route,
+  label,
   active: true,
   history: [url],
   historyIndex: 0,
@@ -87,13 +88,13 @@ const store = create((set) => ({
         ],
       };
     }),
-  openWebTab: ({ title = 'New Tab', url }) =>
+  openWebTab: ({ title = 'New Tab', url, label }) =>
     set((state) => {
       if (state.tabs.length >= MAX_TABS) return state;
       return {
         tabs: [
           ...state.tabs.map((tab) => ({ ...tab, active: false })),
-          createTab({ title, url, isLoading: true }),
+          createTab({ title, url, label, isLoading: true }),
         ],
       };
     }),
@@ -133,6 +134,7 @@ const store = create((set) => ({
             ...tab,
             url,
             route: undefined,
+            label: undefined,
             history: newHistory,
             historyIndex: newHistory.length - 1,
             isLoading: url !== 'tabs://new',
@@ -144,6 +146,10 @@ const store = create((set) => ({
   updateTitle: (tabId, title) =>
     set((state) => ({
       tabs: state.tabs.map((tab) => (tab.id === tabId ? { ...tab, title } : tab)),
+    })),
+  setTabLabel: (tabId, label) =>
+    set((state) => ({
+      tabs: state.tabs.map((tab) => (tab.id === tabId ? { ...tab, label } : tab)),
     })),
   setLoading: (tabId, isLoading) =>
     set((state) => ({
@@ -171,6 +177,7 @@ const store = create((set) => ({
         return {
           ...tab,
           url: newUrl,
+          label: undefined,
           historyIndex: newIndex,
           isLoading: true,
         };
@@ -191,6 +198,7 @@ const store = create((set) => ({
         return {
           ...tab,
           url: tab.history[newIndex],
+          label: undefined,
           historyIndex: newIndex,
           isLoading: true,
         };
