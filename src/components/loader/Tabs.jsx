@@ -1,27 +1,52 @@
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { pages } from './pages';
 import { Globe, X, Plus, Loader } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { process } from '/src/utils/hooks/loader/utils';
 import { useOptions } from '/src/utils/optionsContext';
 import clsx from 'clsx';
 
 const pageIcon = (route) => Object.values(pages).find((page) => page.route === route)?.icon;
 
-const faviconSrc = (url, prType, engine) => {
+const faviconUrl = (url, prType, engine) => {
   try {
     const { protocol, origin } = new URL(process(url, true, prType || 'auto', engine || undefined));
-    if (protocol !== 'https:' && protocol !== 'http:') return null;
-    return process(`${origin}/favicon.ico`, false, prType || 'auto', engine || undefined);
+    return protocol === 'https:' || protocol === 'http:' ? `${origin}/favicon.ico` : null;
   } catch {
     return null;
   }
 };
 
-const TabIcon = ({ src, fallback }) => {
-  const [failed, setFailed] = useState(false);
-  if (!src || failed) return fallback;
-  return <img src={src} alt="" draggable={false} onError={() => setFailed(true)} className="shrink-0 w-3.5 h-3.5" />;
+// The tab bar is outside the proxy's service worker scope, so the favicon is fetched through the tab's own frame.
+const TabIcon = ({ id, url, isLoading, prType, engine, fallback }) => {
+  const [src, setSrc] = useState(null);
+
+  useEffect(() => {
+    const favicon = faviconUrl(url, prType, engine);
+    const win = loaderStore.getState().frameRefs?.current?.[id]?.contentWindow;
+    if (isLoading || !favicon || !win) {
+      setSrc(null);
+      return;
+    }
+    let cancelled = false;
+    win
+      .fetch(favicon)
+      .then((res) => (res.ok ? res.blob() : Promise.reject(res.status)))
+      .then((blob) => {
+        if (!cancelled) setSrc(URL.createObjectURL(blob));
+      })
+      .catch(() => {
+        if (!cancelled) setSrc(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [id, url, isLoading, prType, engine]);
+
+  useEffect(() => () => src && URL.revokeObjectURL(src), [src]);
+
+  if (!src) return fallback;
+  return <img src={src} alt="" draggable={false} className="shrink-0 w-3.5 h-3.5" />;
 };
 
 const TabBar = ({ condensed = false }) => {
@@ -61,7 +86,6 @@ const TabBar = ({ condensed = false }) => {
         {tabs.map(({ title, id, active, isLoading, url, route }) => {
           const showGlobe = url === 'tabs://new' || !isLoading;
           const PageIcon = route && pageIcon(route);
-          const favicon = faviconSrc(url, options.prType, options.engine);
           const label = url === 'tabs://new' ? 'New tab' : title;
           return (
             <div
@@ -84,8 +108,11 @@ const TabBar = ({ condensed = false }) => {
                 <PageIcon size={14} className="shrink-0 opacity-70" />
               ) : (
                 <TabIcon
-                  key={favicon}
-                  src={favicon}
+                  id={id}
+                  url={url}
+                  isLoading={isLoading}
+                  prType={options.prType}
+                  engine={options.engine}
                   fallback={
                     showGlobe ? (
                       <Globe size={14} className="shrink-0 opacity-70" />
