@@ -1,10 +1,28 @@
 import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { pages } from './pages';
 import { Globe, X, Plus, Loader } from 'lucide-react';
+import { useState } from 'react';
+import { process } from '/src/utils/hooks/loader/utils';
 import { useOptions } from '/src/utils/optionsContext';
 import clsx from 'clsx';
 
 const pageIcon = (route) => Object.values(pages).find((page) => page.route === route)?.icon;
+
+const faviconSrc = (url, prType, engine) => {
+  try {
+    const { protocol, origin } = new URL(process(url, true, prType || 'auto', engine || undefined));
+    if (protocol !== 'https:' && protocol !== 'http:') return null;
+    return process(`${origin}/favicon.ico`, false, prType || 'auto', engine || undefined);
+  } catch {
+    return null;
+  }
+};
+
+const TabIcon = ({ src, fallback }) => {
+  const [failed, setFailed] = useState(false);
+  if (!src || failed) return fallback;
+  return <img src={src} alt="" draggable={false} onError={() => setFailed(true)} className="shrink-0 w-3.5 h-3.5" />;
+};
 
 const TabBar = ({ condensed = false }) => {
   const { tabs, addTab, removeTab, setActive, setLastActive } = loaderStore();
@@ -43,6 +61,7 @@ const TabBar = ({ condensed = false }) => {
         {tabs.map(({ title, id, active, isLoading, url, route }) => {
           const showGlobe = url === 'tabs://new' || !isLoading;
           const PageIcon = route && pageIcon(route);
+          const favicon = faviconSrc(url, options.prType, options.engine);
           const label = url === 'tabs://new' ? 'New tab' : title;
           return (
             <div
@@ -63,10 +82,18 @@ const TabBar = ({ condensed = false }) => {
             >
               {PageIcon ? (
                 <PageIcon size={14} className="shrink-0 opacity-70" />
-              ) : showGlobe ? (
-                <Globe size={14} className="shrink-0 opacity-70" />
               ) : (
-                <Loader size={14} className="shrink-0 animate-spin" />
+                <TabIcon
+                  key={favicon}
+                  src={favicon}
+                  fallback={
+                    showGlobe ? (
+                      <Globe size={14} className="shrink-0 opacity-70" />
+                    ) : (
+                      <Loader size={14} className="shrink-0 animate-spin" />
+                    )
+                  }
+                />
               )}
               {!condensed && (
                 <>
