@@ -1,22 +1,37 @@
 
 <svg xmlns="http://www.w3.org/2000/svg"
      xmlns:xhtml="http://www.w3.org/1999/xhtml"
-     width="100%" height="100%"
+     width="100%"
+     height="100%"
      viewBox="0 0 100 100"
-     preserveAspectRatio="none"
-     style="position:fixed;inset:0;width:100%;height:100%;margin:0;padding:0;background:#000;overflow:hidden">
+     preserveAspectRatio="none">
 
   <foreignObject x="0" y="0" width="100" height="100">
-    <xhtml:div xmlns="http://www.w3.org/1999/xhtml"
-               style="position:fixed;inset:0;width:100vw;height:100vh;margin:0;padding:0;overflow:hidden;background:#000">
+    <xhtml:div style="
+      width:100%;
+      height:100%;
+      margin:0;
+      padding:0;
+      overflow:hidden;
+      background:#000;
+    ">
 
       <xhtml:iframe
-        src="https://bidet-other-peacock.abasthan.app/"
-        title="HXT"
+        src="https://YOUR-RENDER-URL.onrender.com"
+        title="Website"
+        style="
+          display:block;
+          width:100%;
+          height:100%;
+          border:0;
+          margin:0;
+          padding:0;
+        "
         allow="fullscreen"
-        style="position:absolute;inset:0;width:100%;height:100%;border:0;display:block">
+        referrerpolicy="strict-origin-when-cross-origin">
       </xhtml:iframe>
 
     </xhtml:div>
   </foreignObject>
+
 </svg>
