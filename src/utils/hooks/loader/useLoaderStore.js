@@ -28,6 +28,7 @@ const store = create((set) => ({
     },
   ],
   frameRefs: null,
+  covered: false,
   showTabs: true,
   showMenu: false,
   iframeUrls: {},
@@ -61,6 +62,7 @@ const store = create((set) => ({
     }));
   },
   setShowTabs: (value) => set({ showTabs: value }),
+  setCovered: (covered) => set({ covered }),
   toggleTabs: () => set((state) => ({ showTabs: !state.showTabs })),
   toggleMenu: () => set((state) => ({ showMenu: !state.showMenu })),
   setFrameRefs: (refs) => set({ frameRefs: refs }),

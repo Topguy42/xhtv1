@@ -12,8 +12,11 @@ const Viewer = ({ conf = {} }) => {
   const updateTitle = loaderStore((state) => state.updateTitle);
   const setLoading = loaderStore((state) => state.setLoading);
   const setFrameRefs = loaderStore((state) => state.setFrameRefs);
+  const setCovered = loaderStore((state) => state.setCovered);
   const { iframeUrls, setIframeUrl, showMenu, toggleMenu } = loaderStore();
   const frameRefs = useRef({});
+  const loadedUrls = useRef({});
+  const clickedLinks = useRef({});
   const prevURL = useRef({});
   const prevTitle = useRef({});
   const { options } = useOptions();
@@ -30,42 +33,48 @@ const Viewer = ({ conf = {} }) => {
   }, [setFrameRefs, tabs]);
 
   useEffect(() => {
+    tabs.forEach(({ id, url }) => {
+      const iframe = frameRefs.current[id];
+      if (!iframe || url === 'tabs://new') return;
+      const target = new URL(url, location.href).href;
+      if (loadedUrls.current[id] === target) return;
+      loadedUrls.current[id] = target;
+      iframe.src = url;
+    });
+  }, [tabs]);
+
+  useEffect(() => {
     const listeners = [];
     tabs.forEach((tab) => {
       if (tab.url === 'tabs://new') return;
       const iframe = frameRefs.current[tab.id];
       if (!iframe) return;
+      const handleLinkClick = (e) => {
+        const href = e.target.closest?.('a[href]')?.getAttribute('href');
+        if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
+        clickedLinks.current[tab.id] = true;
+        setCovered(true);
+      };
       const handleLoad = () => {
-        setLoading(tab.id, false);
+        const href = iframe.contentWindow?.location.href;
+        if (!href || href === 'about:blank') return;
         try {
-          const d = iframe.contentWindow?.document;
-          if (d?.getElementById('errorTrace-wrapper') || d?.getElementById('uvHostname')) {
+          const d = iframe.contentWindow.document;
+          if (d.getElementById('errorTrace-wrapper') || d.getElementById('uvHostname')) {
             iframe.contentWindow.location.replace(tab.url);
           }
-          if (!enableAlerts && iframe.contentWindow) {
-            iframe.contentWindow.alert = () => {};
-          }
+          if (!enableAlerts) iframe.contentWindow.alert = () => {};
+          iframe.contentDocument.addEventListener('click', handleLinkClick, true);
         } catch {}
-      };
-      const checkState = () => {
-        try {
-          const curURL = iframe.contentWindow.location.href;
-          const curTTL = iframe.contentWindow.document.title;
-          if (curURL === 'about:blank') return;
-          // url shouldnt be updating if tab is still loading...will cause race condition
-          if (!tab.isLoading && curURL !== prevURL.current[tab.id] && curURL !== tab.url) {
-            prevURL.current[tab.id] = curURL;
-            updateUrl(tab.id, curURL);
-          }
-          if (curTTL && curTTL !== prevTitle.current[tab.id] && curTTL !== tab.title) {
-            prevTitle.current[tab.id] = curTTL;
-            updateTitle(tab.id, curTTL);
-          }
-        } catch (e) {}
+        if (href !== new URL(tab.url, location.href).href) {
+          loadedUrls.current[tab.id] = href;
+          updateUrl(tab.id, href, !!clickedLinks.current[tab.id]);
+        }
+        delete clickedLinks.current[tab.id];
+        setLoading(tab.id, false);
       };
       iframe.addEventListener('load', handleLoad);
-      iframe.addEventListener('load', checkState);
-      listeners.push({ iframe, handleLoad, checkState, tabId: tab.id });
+      listeners.push({ iframe, handleLoad });
       
       //try to remove it again
       if (!enableAlerts) {
@@ -106,13 +115,12 @@ const Viewer = ({ conf = {} }) => {
       });
     }, 50);
     return () => {
-      listeners.forEach(({ iframe, handleLoad, checkState }) => {
+      listeners.forEach(({ iframe, handleLoad }) => {
         iframe.removeEventListener('load', handleLoad);
-        iframe.removeEventListener('load', checkState);
       });
       clearInterval(interval);
     };
-  }, [tabs, setLoading, updateTitle, setIframeUrl, enableAlerts]);
+  }, [tabs, setLoading, updateTitle, updateUrl, setIframeUrl, setCovered, enableAlerts]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -173,7 +181,6 @@ const Viewer = ({ conf = {} }) => {
             )}
             <iframe
               ref={(el) => (frameRefs.current[id] = el)}
-              src={url}
               allowFullScreen
               style={{ display: 'block', width: '100%', height: '100%' }}
               className="absolute inset-0 w-full h-full transition-opacity duration-200"

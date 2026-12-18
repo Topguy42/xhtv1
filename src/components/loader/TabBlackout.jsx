@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Keyboard, School, Users, UserRound } from 'lucide-react';
+import loaderStore from '/src/utils/hooks/loader/useLoaderStore';
 import { useOptions } from '/src/utils/optionsContext';
 
 const NAV = ['Get Started', 'Courses', 'Pricing', 'Language'];
@@ -151,7 +152,8 @@ function DecoyPage() {
 export default function TabBlackout() {
   const { options } = useOptions();
   const enabled = options.tabBlackout ?? true;
-  const [covered, setCovered] = useState(false);
+  const covered = loaderStore((state) => state.covered);
+  const setCovered = loaderStore((state) => state.setCovered);
 
   useEffect(() => {
     if (!enabled) {
@@ -171,7 +173,7 @@ export default function TabBlackout() {
       window.removeEventListener('focus', uncover);
       document.removeEventListener('visibilitychange', onVisibility);
     };
-  }, [enabled]);
+  }, [enabled, setCovered]);
 
   if (!enabled || !covered) return null;
 
