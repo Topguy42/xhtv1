@@ -76,6 +76,14 @@ export const privacyConfig = ({ options, updateOption, openPanic }) => {
     disabled: !options.tabName || options.tabName == meta[0].value.tabName,
   };
 
+  config[5] = {
+    name: 'Hide on Tab Switch',
+    desc: 'Cover the whole site with a decoy web page when you switch tabs, leave the window, or click into the preview. Clicking back on the site or returning to the tab removes it.',
+    value: options.tabBlackout ?? true,
+    type: 'switch',
+    action: (b) => setTimeout(() => updateOption({ tabBlackout: b }), 100),
+  };
+
   config[6] = {
     name: 'Panic Key',
     desc: 'Enable or disable the panic key option.',
