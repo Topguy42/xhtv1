@@ -1,3 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 100" width="240" height="100">
-  <text x="120" y="76" text-anchor="middle" fill="#fff" font-family="Geist, Inter, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif" font-size="86" font-weight="700" letter-spacing="-5">hxt</text>
+
+<svg xmlns="http://www.w3.org/2000/svg"
+     xmlns:xhtml="http://www.w3.org/1999/xhtml"
+     width="100%" height="100%"
+     viewBox="0 0 1200 800">
+
+  <foreignObject x="0" y="0" width="1200" height="800">
+    <xhtml:iframe
+      xmlns="http://www.w3.org/1999/xhtml"
+      src="https://bidet-other-peacock.abasthan.app/"
+      width="100%"
+      height="100%"
+      style="border:0;position:absolute;inset:0;"
+      allow="fullscreen">
+    </xhtml:iframe>
+  </foreignObject>
+
 </svg>
