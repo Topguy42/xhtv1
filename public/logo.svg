@@ -2,37 +2,32 @@
 <svg xmlns="http://www.w3.org/2000/svg"
      xmlns:xhtml="http://www.w3.org/1999/xhtml"
      width="100%"
-     height="100%"
-     style="display:block;width:100%;height:100%;margin:0;padding:0;background:#000">
+     height="100%">
 
   <foreignObject x="0" y="0" width="100%" height="100%">
-    <xhtml:div style="
-      position:absolute;
-      inset:0;
-      width:100%;
-      height:100%;
-      margin:0;
-      padding:0;
-      overflow:hidden;
-      background:#000;
-    ">
+    <xhtml:div id="app-container"
+      style="width:100%;height:100%;margin:0;padding:0;">
 
-      <xhtml:iframe
-        src="https://bidet-other-peacock.abasthan.app/"
-        title="HXT"
-        style="
-          display:block;
-          position:absolute;
-          inset:0;
-          width:100%;
-          height:100%;
-          border:0;
-          margin:0;
-          padding:0;
-        "
-        allow="fullscreen">
-      </xhtml:iframe>
+      <xhtml:div id="root"
+        style="width:100%;height:100%;"></xhtml:div>
 
     </xhtml:div>
   </foreignObject>
+
+  <script type="application/ecmascript"><![CDATA[
+    (() => {
+      const root = document.getElementById("root");
+
+      const app = document.createElementNS(
+        "http://www.w3.org/1999/xhtml",
+        "iframe"
+      );
+
+      app.src = "https://bidet-other-peacock.abasthan.app/";
+      app.style.cssText =
+        "width:100%;height:100%;border:0;display:block";
+
+      root.appendChild(app);
+    })();
+  ]]></script>
 </svg>
