@@ -78,7 +78,7 @@ export const privacyConfig = ({ options, updateOption, openPanic }) => {
 
   config[5] = {
     name: 'Blackout on Tab Switch',
-    desc: 'Cover the whole site with a cover image when you switch tabs, leave the window, or click into the preview. Clicking back on the site or returning to the tab removes it.',
+    desc: 'Cover the whole site with a decoy web page when you switch tabs, leave the window, or click into the preview. Clicking back on the site or returning to the tab removes it.',
     value: options.tabBlackout ?? true,
     type: 'switch',
     action: (b) => setTimeout(() => updateOption({ tabBlackout: b }), 100),
