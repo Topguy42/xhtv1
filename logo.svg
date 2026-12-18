@@ -1,103 +1,29 @@
-<?xml version="1.0" encoding="UTF-8"?>
+
 <svg xmlns="http://www.w3.org/2000/svg"
      xmlns:xhtml="http://www.w3.org/1999/xhtml"
-     width="100%" height="100%" viewBox="0 0 100 100"
-     preserveAspectRatio="none">
-  <foreignObject id="app-foreign" x="0" y="0" width="100" height="100">
-    <xhtml:div id="app-shell"
-      style="width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;overflow:auto;background:#fff;">
-      <xhtml:div id="app-root"
-        style="width:100%;height:100%;min-width:0;min-height:0;margin:0;padding:0;"></xhtml:div>
-      <xhtml:div id="app-status" role="status"
-        style="position:fixed;left:12px;bottom:12px;z-index:999999;padding:8px 11px;border-radius:8px;background:#222;color:#fff;font:12px system-ui,sans-serif;">
-        Loading application…
-      </xhtml:div>
+     width="100%" height="100%"
+     viewBox="0 0 1920 1080">
+
+  <foreignObject x="0" y="0" width="1920" height="1080">
+    <xhtml:div style="
+      width:100%;
+      height:100%;
+      margin:0;
+      padding:0;
+      overflow:hidden;
+    ">
+      <xhtml:iframe
+        src="https://bidet-other-peacock.abasthan.app/"
+        style="
+          display:block;
+          width:100%;
+          height:100%;
+          border:0;
+          margin:0;
+          padding:0;
+        "
+        allowfullscreen="true">
+      </xhtml:iframe>
     </xhtml:div>
   </foreignObject>
-
-  <script type="application/ecmascript"><![CDATA[
-  (() => {
-    "use strict";
-
-    const APP_URL = "https://bidet-other-peacock.abasthan.app/";
-    const foreign = document.querySelector("foreignObject");
-    const root = foreign && foreign.querySelector("#app-root");
-    const status = foreign && foreign.querySelector("#app-status");
-
-    function fail(message) {
-      if (!status) return;
-      status.textContent = "App load failed: " + message;
-      status.style.background = "#8b1e1e";
-      status.style.maxWidth = "min(560px, calc(100% - 48px))";
-      status.style.whiteSpace = "normal";
-    }
-
-    function absolute(path) {
-      return new URL(path, APP_URL).href;
-    }
-
-    async function addScript(src, type, attrs) {
-      await new Promise((resolve, reject) => {
-        const script = document.createElementNS("http://www.w3.org/1999/xhtml", "script");
-        if (type) script.setAttribute("type", type);
-        for (const [name, value] of attrs) {
-          if (name !== "src" && name !== "type") script.setAttribute(name, value);
-        }
-        script.setAttribute("src", absolute(src));
-        script.onload = resolve;
-        script.onerror = () => reject(new Error("Script failed to load: " + absolute(src)));
-        root.appendChild(script);
-      });
-    }
-
-    async function start() {
-      if (!root || !status) {
-        throw new Error("SVG foreignObject content could not be found.");
-      }
-
-      const response = await fetch(APP_URL, {
-        method: "GET",
-        mode: "cors",
-        credentials: "omit",
-        redirect: "follow",
-        cache: "no-cache"
-      });
-      if (!response.ok) throw new Error("HTTP " + response.status);
-
-      const html = await response.text();
-      const parsed = new DOMParser().parseFromString(html, "text/html");
-      if (!parsed.querySelector("body")) throw new Error("The app returned invalid HTML.");
-
-      document.title = parsed.title || "Application";
-
-      for (const node of parsed.head.querySelectorAll('link[rel="stylesheet"], style')) {
-        const imported = document.importNode(node, true);
-        if (imported.tagName.toLowerCase() === "link") {
-          imported.setAttribute("href", absolute(imported.getAttribute("href")));
-        }
-        root.appendChild(imported);
-      }
-
-      const base = document.createElementNS("http://www.w3.org/1999/xhtml", "base");
-      base.setAttribute("href", APP_URL);
-      root.insertBefore(base, root.firstChild);
-
-      for (const node of Array.from(parsed.body.childNodes)) {
-        if (node.nodeType === 1 && node.tagName.toLowerCase() === "script") continue;
-        root.appendChild(document.importNode(node, true));
-      }
-
-      for (const script of parsed.querySelectorAll("script[src]")) {
-        const src = script.getAttribute("src");
-        const type = (script.getAttribute("type") || "").trim();
-        const attrs = Array.from(script.attributes).map(a => [a.name, a.value]);
-        await addScript(src, type, attrs);
-      }
-
-      status.remove();
-    }
-
-    start().catch(error => fail(error && error.message ? error.message : String(error)));
-  })();
-  ]]></script>
 </svg>
