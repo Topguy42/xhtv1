@@ -12,7 +12,6 @@ const Viewer = ({ conf = {} }) => {
   const updateTitle = loaderStore((state) => state.updateTitle);
   const setLoading = loaderStore((state) => state.setLoading);
   const setFrameRefs = loaderStore((state) => state.setFrameRefs);
-  const setCovered = loaderStore((state) => state.setCovered);
   const { iframeUrls, setIframeUrl, showMenu, toggleMenu } = loaderStore();
   const frameRefs = useRef({});
   const loadedUrls = useRef({});
@@ -53,7 +52,6 @@ const Viewer = ({ conf = {} }) => {
         const href = e.target.closest?.('a[href]')?.getAttribute('href');
         if (!href || href.startsWith('#') || href.startsWith('javascript:')) return;
         clickedLinks.current[tab.id] = true;
-        setCovered(true);
       };
       const handleLoad = () => {
         const href = iframe.contentWindow?.location.href;
@@ -120,7 +118,7 @@ const Viewer = ({ conf = {} }) => {
       });
       clearInterval(interval);
     };
-  }, [tabs, setLoading, updateTitle, updateUrl, setIframeUrl, setCovered, enableAlerts]);
+  }, [tabs, setLoading, updateTitle, updateUrl, setIframeUrl, enableAlerts]);
 
   useEffect(() => {
     const interval = setInterval(() => {

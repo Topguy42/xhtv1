@@ -149,6 +149,15 @@ function DecoyPage() {
   );
 }
 
+const siteFrameHasFocus = () =>
+  [...document.querySelectorAll('iframe')].some((frame) => {
+    try {
+      return frame.contentDocument?.hasFocus();
+    } catch {
+      return false;
+    }
+  });
+
 export default function TabBlackout() {
   const { options } = useOptions();
   const enabled = options.tabBlackout ?? true;
@@ -161,15 +170,23 @@ export default function TabBlackout() {
       return;
     }
 
-    const cover = () => setCovered(true);
+    // Focus moving into a site frame also blurs the parent window; only cover when it leaves the site.
+    const onBlur = () => {
+      setTimeout(() => {
+        if (!siteFrameHasFocus()) setCovered(true);
+      }, 0);
+    };
     const uncover = () => setCovered(false);
-    const onVisibility = () => (document.visibilityState === 'hidden' ? cover() : uncover());
+    const onVisibility = () => {
+      if (document.visibilityState === 'hidden') setCovered(true);
+      else uncover();
+    };
 
-    window.addEventListener('blur', cover);
+    window.addEventListener('blur', onBlur);
     window.addEventListener('focus', uncover);
     document.addEventListener('visibilitychange', onVisibility);
     return () => {
-      window.removeEventListener('blur', cover);
+      window.removeEventListener('blur', onBlur);
       window.removeEventListener('focus', uncover);
       document.removeEventListener('visibilitychange', onVisibility);
     };
